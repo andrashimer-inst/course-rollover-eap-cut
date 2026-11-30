@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import {
   Button, ChevronDownInstUIIcon, Heading, ChevronRightInstUIIcon, Checkbox, IconButton, IconSearchLine, KeyRoundInstUIIcon, ListFilterInstUIIcon, LockInstUIIcon,
   Maximize2InstUIIcon, PencilInstUIIcon, ScreenReaderContent, SettingsInstUIIcon, SimpleSelect, Tabs, Text, TextInput, UserInstUIIcon, UsersInstUIIcon,
-  ChartColumnInstUIIcon, TrendingUpInstUIIcon, LinkInstUIIcon, DownloadInstUIIcon,
+  ChartColumnInstUIIcon, TrendingUpInstUIIcon, LinkInstUIIcon, BookCopyInstUIIcon,
 } from '@instructure/ui/v11_7'
 import DesktopWrapper from './DesktopWrapper'
 import { FlowSwitch } from './flow'
@@ -63,11 +63,25 @@ export default function AdminDashboard({ onNavigate, onOpenCourse, onOpenImport 
     <IconButton screenReaderLabel={`Expand ${what}`} size="medium"><Maximize2InstUIIcon /></IconButton>
   )
   // A shortcut is a wide button with the page name and an arrow. Only Course import goes anywhere here.
-  const shortcut = (label: string, icon: ReactNode, onClick?: () => void) => (
-    <Button key={label} display="block" textAlign="start" renderIcon={icon} onClick={onClick ?? (() => {})}>
-      <span style={{ display: 'inline-flex', alignItems: 'center', gap: t.space.xs }}>{label}<ChevronRightInstUIIcon size="sm" /></span>
-    </Button>
-  )
+  // `highlight` is for the prototype only: it marks the shortcut with a ring, so the people who test it can find it.
+  const shortcut = (label: string, icon: ReactNode, onClick?: () => void, highlight = false) => {
+    const button = (
+      <Button key={label} display="block" textAlign="start" renderIcon={icon} onClick={onClick ?? (() => {})}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: t.space.xs }}>{label}<ChevronRightInstUIIcon size="sm" /></span>
+      </Button>
+    )
+    if (!highlight) return button
+    return (
+      <div key={label} style={{ position: 'relative' }}>
+        <style>{`
+          @keyframes proto-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, ${t.linkColor} 45%, transparent); } 70% { box-shadow: 0 0 0 0.5rem color-mix(in srgb, ${t.linkColor} 0%, transparent); } 100% { box-shadow: 0 0 0 0 color-mix(in srgb, ${t.linkColor} 0%, transparent); } }
+          .proto-highlight { border-radius: ${t.radiusCardSm}; outline: 0.125rem solid ${t.linkColor}; outline-offset: 0.125rem; animation: proto-pulse 2s ease-out infinite; }
+          @media (prefers-reduced-motion: reduce) { .proto-highlight { animation: none; } }
+        `}</style>
+        <div className="proto-highlight">{button}</div>
+      </div>
+    )
+  }
 
   const tasks = (
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: t.space.xl, alignItems: 'flex-start' }}>
@@ -113,7 +127,7 @@ export default function AdminDashboard({ onNavigate, onOpenCourse, onOpenImport 
               {shortcut('Analytics Hub', <TrendingUpInstUIIcon />)}
               {shortcut('Permissions', <LockInstUIIcon />)}
               {/* The one shortcut that goes somewhere in this prototype: the admin's Course import page. */}
-              {shortcut('Course import', <DownloadInstUIIcon />, onOpenImport)}
+              {shortcut('Course import', <BookCopyInstUIIcon />, onOpenImport, true)}
             </div>
           </>
         ), { icon: <LinkInstUIIcon />, end: <Button renderIcon={<PencilInstUIIcon />}>Edit</Button> })}
