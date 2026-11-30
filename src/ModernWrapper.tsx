@@ -40,6 +40,7 @@ const PANEL_LABEL: Record<PanelKey, string> = {
 export default function ModernWrapper({
   pageTitle,
   breadcrumb = [],
+  hideBreadcrumb = false,
   onBreadcrumb,
   activeNav = 'Dashboard',
   course,
@@ -136,6 +137,7 @@ export default function ModernWrapper({
                     }}
                   >
                     <div style={{ flex: 1, minWidth: 0 }}>
+                      {!hideBreadcrumb && (
                       <Breadcrumb label="You are here:">
                         {breadcrumb.map((crumb) => (
                           <Breadcrumb.Link
@@ -151,6 +153,7 @@ export default function ModernWrapper({
                         ))}
                         <Breadcrumb.Link>{pageTitle}</Breadcrumb.Link>
                       </Breadcrumb>
+                      )}
                     </div>
                     {/* Global actions: AI agent and notifications open a utility panel */}
                     <div style={{ display: 'flex', gap: t.gapButtons }}>

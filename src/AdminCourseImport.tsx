@@ -124,7 +124,7 @@ export default function AdminCourseImport({ onNavigate, onOpenCourse }: { onNavi
       <DesktopWrapper
         pageTitle={viewing.name}
         breadcrumb={['Dashboard', 'Course import']}
-        onBreadcrumb={(crumb) => (crumb === 'Course import' ? setViewing(null) : undefined)}
+        onBreadcrumb={(crumb) => (crumb === 'Course import' ? setViewing(null) : crumb === 'Dashboard' ? onNavigate('Dashboard') : undefined)}
         activeNav="Dashboard"
         onNavigate={onNavigate}
         onOpenCourse={onOpenCourse}
@@ -148,7 +148,7 @@ export default function AdminCourseImport({ onNavigate, onOpenCourse }: { onNavi
       <DesktopWrapper
         pageTitle={editing === 'new' ? 'Create new criteria' : 'Edit criteria'}
         breadcrumb={['Dashboard', 'Course import', 'Criteria']}
-        onBreadcrumb={(crumb) => (crumb === 'Criteria' || crumb === 'Course import' ? setEditing(null) : undefined)}
+        onBreadcrumb={(crumb) => (crumb === 'Criteria' || crumb === 'Course import' ? setEditing(null) : crumb === 'Dashboard' ? onNavigate('Dashboard') : undefined)}
         activeNav="Dashboard"
         onNavigate={onNavigate}
         onOpenCourse={onOpenCourse}
@@ -219,10 +219,10 @@ export default function AdminCourseImport({ onNavigate, onOpenCourse }: { onNavi
         </div>
       </div>
 
-      <section aria-label="Courses" style={{ display: 'flex', flexDirection: 'column', gap: t.space.lg, ...cardStyle }}>
+      <section aria-label="Imports" style={{ display: 'flex', flexDirection: 'column', gap: t.space.lg, ...cardStyle }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: t.space.md, justifyContent: 'space-between', alignItems: 'flex-start' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: t.space.sm }}>
-            <Text as="div" weight="bold" size="large">Courses</Text>
+            <Text as="div" weight="bold" size="large">Imports</Text>
             <Text as="div" color="secondary" aria-live="polite">{`${shown.length} of ${ADMIN_COURSES.length} courses`}</Text>
           </div>
         </div>
@@ -398,6 +398,7 @@ export default function AdminCourseImport({ onNavigate, onOpenCourse }: { onNavi
     <DesktopWrapper
       pageTitle="Course import"
       breadcrumb={['Dashboard']}
+      onBreadcrumb={(crumb) => (crumb === 'Dashboard' ? onNavigate('Dashboard') : undefined)}
       activeNav="Dashboard"
       onNavigate={onNavigate}
       onOpenCourse={onOpenCourse}
@@ -425,7 +426,7 @@ export default function AdminCourseImport({ onNavigate, onOpenCourse }: { onNavi
         {/* The cut flow has no criteria, so there is only the courses and no tab to choose. */}
         {cut ? coursesTab : (
           <Tabs onRequestTabChange={(_e, { index }) => setTab(index)}>
-            <Tabs.Panel id="admin-courses" renderTitle="Courses" isSelected={tab === 0} padding={tabGap}>{coursesTab}</Tabs.Panel>
+            <Tabs.Panel id="admin-courses" renderTitle="Imports" isSelected={tab === 0} padding={tabGap}>{coursesTab}</Tabs.Panel>
             <Tabs.Panel id="admin-criteria" renderTitle="Readiness criteria" isSelected={tab === 1} padding={tabGap}>{criteriaTab}</Tabs.Panel>
           </Tabs>
         )}

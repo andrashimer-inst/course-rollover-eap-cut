@@ -17,6 +17,8 @@ import { useAppThemeKey } from './appTheme'
 export type DesktopWrapperProps = {
   pageTitle: string
   breadcrumb?: string[]
+  // The page is a first level page, like the dashboard, so the header has no breadcrumb. Light and Dark.
+  hideBreadcrumb?: boolean
   // A level of the breadcrumb was clicked. Levels with no handler for them do nothing.
   onBreadcrumb?: (crumb: string) => void
   activeNav?: NavKey
