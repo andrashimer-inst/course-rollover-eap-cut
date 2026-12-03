@@ -6,7 +6,7 @@ import type { HistoryEvent } from './rolloverData'
 
 // Several educators can work on the same copy, so the choices are spread over a few people. All names are made up.
 export const EDUCATORS = ['A. Rivera', 'M. Chen', 'J. Okafor']
-export const ADMIN = 'S. Patel (Admin)'
+export const ADMIN = 'S. Patel (Service desk)'
 const CANVAS = 'Canvas, Automatic'
 export const PEOPLE = [...EDUCATORS, ADMIN]
 
@@ -21,7 +21,7 @@ export function buildHistory(args: { rows: ReviewRow[]; choices: Record<string, 
   }
   events.push(
     { tag: 'Automatic', text: 'Case study video: link swapped for this term’s version', who: CANVAS },
-    { tag: 'Automatic', text: 'Publisher e-book: sent to S. Patel (Admin). The licence is not on the approved list', who: CANVAS },
+    { tag: 'Automatic', text: 'Publisher e-book: asked the service desk for help. The licence is not on the approved list', who: CANVAS },
     { tag: 'Automatic', text: 'Lab simulation tool: relinked to the new course', who: CANVAS },
     { tag: 'Automatic', text: 'Quiz tool: relinked to the new course', who: CANVAS },
   )

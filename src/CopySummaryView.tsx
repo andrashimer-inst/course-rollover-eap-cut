@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button, IconDownloadLine, IconEmailLine, IconAnalyticsLine, IconExportLine, IconExternalLinkLine, IconSearchLine, Link, Metric, ScreenReaderContent, SimpleSelect, Table, Tabs, Text, TextInput } from '@instructure/ui/v11_7'
-import AdminHelpModal from './AdminHelpModal'
+import HelpModal from './HelpModal'
 import AutoSelect from './AutoSelect'
 import Pager from './Pager'
 import ReadinessResults from './ReadinessResults'
@@ -75,7 +75,7 @@ export function SummaryView({
   // Clicking a column title of the history orders it by that column. A second click turns the order around.
   const [sortBy, setSortBy] = useState<'when' | 'tag' | 'text' | 'who' | null>(null)
   const [ascending, setAscending] = useState(true)
-  // The to-do list sent to the educator by message, in the same window as the message to the admin in the learning object review.
+  // The to-do list sent to the educator by message, in the same window as the help request in the learning object review.
   const [helpOpen, setHelpOpen] = useState(false)
   // The learning object that was clicked in the to-do list. It opens in the preview window.
   // The link would open the item in a new tab of Canvas. That is not part of the prototype, so a message says so.
@@ -152,7 +152,7 @@ export function SummaryView({
               ...(admin ? [] : [[stills, 'Open to-do items']]),
               [summary.stats.datesPlaced, 'Dates updated'],
               [notCopied.length, 'Not copied'],
-              [summary.stats.sentToAdmin, 'Asked for help'],
+              [summary.stats.askedForHelp, 'Asked for help'],
             ].filter(([value, label]) => label !== 'Asked for help' || Number(value) > 0).map(([value, label]) => (
               <div
                 key={label}
@@ -410,7 +410,7 @@ export function SummaryView({
           </FigmaAlert>
         </div>
       )}
-      <AdminHelpModal
+      <HelpModal
         open={helpOpen}
         items={todoAll.map((x) => ({ title: x.title, detail: x.detail }))}
         draft={{ to: 'Me', subject: `To do after copying ${summary.course}`, message: (list) => `Hi,\n\nHere is what is left to do after copying ${summary.course}:\n\n${list}\n\n${GLOBAL_CRITERIA_NOTE}\n\nThank you` }}

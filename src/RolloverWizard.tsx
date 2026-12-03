@@ -357,7 +357,7 @@ export default function RolloverWizard({
         created: rows.filter((r) => !r.courseWide && !r.extra && choiceOf(r, choices) !== "leave").length,
         relinked: 3,
         // Only counts when the user sent a help request in step 3.
-        sentToAdmin: helpSent ? 1 : 0,
+        askedForHelp: helpSent ? 1 : 0,
         datesPlaced: dates.mode === "clear" || dates.mode === "keep" || !adjustDates ? 0 : DATE_ITEMS.filter((i) => included(i.itemId)).length,
       },
       history: buildHistory({ rows, choices, opens: opening.mode === "open" ? openingLabel(opening) : "you publish it" }),
@@ -429,6 +429,7 @@ export default function RolloverWizard({
     const done = setTimeout(() => {
       // The summary is a page of its own: the parent shows it when the copy is done.
       setCopying(false);
+      copyStarted.current = false;
       onDone(summary);
     }, 400);
     return () => clearTimeout(done);
@@ -538,7 +539,12 @@ export default function RolloverWizard({
     setStep((st) => st + 1);
     setReached((r) => Math.max(r, step + 1));
   }, [step]);
+  // A second click on "Copy content" before the screen has changed must not start a second copy (slow networks make people click again).
+  // The ref is set at the first click, before React shows the disabled button.
+  const copyStarted = useRef(false);
   const startCopy = () => {
+    if (copyStarted.current) return;
+    copyStarted.current = true;
     setProgress(0);
     setCopying(true);
   };

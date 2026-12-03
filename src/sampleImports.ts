@@ -33,7 +33,7 @@ export function summaryOf(course: string, when: string, created: number, publish
     target: 'Cell Biology',
     when,
     opens: published ? opens : `Your course is scheduled to publish on ${opens}. Until then, students can't see it.`,
-    stats: { created, relinked: 3, sentToAdmin: 1, datesPlaced: DATE_ITEMS.length },
+    stats: { created, relinked: 3, askedForHelp: 1, datesPlaced: DATE_ITEMS.length },
     came: [],
     failed: FAILED_ITEMS.map(({ item, reason, fix }) => ({ item, reason, fix })),
     notCame: [

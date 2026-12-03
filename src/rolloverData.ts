@@ -217,7 +217,7 @@ export type CopySummary = {
   when: string
   // When students see the course, in words.
   opens: string
-  stats: { created: number; relinked: number; sentToAdmin: number; datesPlaced: number }
+  stats: { created: number; relinked: number; askedForHelp: number; datesPlaced: number }
   came: { type: string; count: number; changed: boolean }[]
   failed: { item: string; reason: string; fix: string }[]
   notCame: { item: string; reason: string; kind: 'left-out' | 'canvas' | 'attention' }[]

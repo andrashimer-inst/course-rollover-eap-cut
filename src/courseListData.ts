@@ -11,6 +11,10 @@ export type SourceCourse = {
   subAccount: string
   // "You" for the signed-in educator, otherwise the names of the other teachers.
   teachers: string[]
+  // Instructional designers who built or maintain the course (templates, shared sandboxes). Not teachers: they have no students in it.
+  designers: string[]
+  // Published courses are live. Unpublished ones are development or sandbox courses.
+  published: boolean
   students: number
   // The term the course ran in, worked out from its date.
   term: string
@@ -22,7 +26,7 @@ export type SourceCourse = {
 
 export const TIME_KINDS: TimeKind[] = ['Last used', 'Concluded', 'Last updated']
 
-const RAW_COURSES: Omit<SourceCourse, 'sisId' | 'readinessCheckedOn' | 'subAccount' | 'term'>[] = [
+const RAW_COURSES: Omit<SourceCourse, 'sisId' | 'readinessCheckedOn' | 'subAccount' | 'term' | 'designers' | 'published'>[] = [
   { name: 'Design Portfolio', code: 'DES 310', teachers: ['You'], students: 28, timeKind: 'Last used', date: 'Oct 6, 2025' },
   { name: 'Biology 101', code: 'BIO 101', teachers: ['You', 'Maria Okafor'], students: 112, timeKind: 'Concluded', date: 'Dec 19, 2025' },
   { name: 'Intro to Design', code: 'DES 110', teachers: ['You', 'Dana Reyes'], students: 36, timeKind: 'Last updated', date: 'Nov 2, 2025' },
@@ -119,8 +123,17 @@ const termOf = (date: string) => {
 
 export const TERMS = ['Fall 2025', 'Summer 2025', 'Spring 2025', 'Fall 2024']
 
+// Sample data: unpublished development and sandbox courses, and the instructional designers who build in some courses.
+const UNPUBLISHED = new Set(['Design Systems', 'Data Visualization', 'Ethics in Technology', 'Research Methods', 'Sustainable Cities'])
+const DESIGNERS: Record<string, string[]> = {
+  'Design Systems': ['Lena Park'], 'Intro to Design': ['Lena Park'], 'Biology 101': ['Omar Haddad'],
+  'Research Methods': ['Omar Haddad'], 'Sustainable Cities': ['Omar Haddad'], 'Academic Writing': ['Lena Park'],
+}
+
 export const SOURCE_COURSES: SourceCourse[] = RAW_COURSES.map((c, i) => ({
   ...c,
+  designers: DESIGNERS[c.name] ?? [],
+  published: !UNPUBLISHED.has(c.name),
   sisId: `SIS-${2025100 + i * 7 + 3}`,
   term: termOf(c.date),
   readinessCheckedOn: CHECKED[c.name],

@@ -19,19 +19,19 @@ import {
 } from '@instructure/ui/v11_7'
 // What the message is about: a title and what is wrong or left to do. Review rows and to-do entries both fit.
 export type HelpItem = { title: string; detail: string }
-// The recipient, subject and text of a message that is not the one to the admin. `message` gets the list of items.
+// The recipient, subject and text of a message that is not the help request. `message` gets the list of items.
 // With `course`, the Course field shows that course.
 export type MessageDraft = { to: string; subject: string; message: (list: string) => string; course?: string }
 
-// One message to the admin about the whole review. It opens from the "Ask for help" button above the table.
+// One help request about the whole review, sent through the Canvas Inbox to the institution's service desk. It opens from the "Ask for help" button above the table.
 // It is the Canvas "Compose Message" window, without the course and the individual-message checkbox: the "To" field is
-// open (the admin is filled in, and it can be changed), and the subject and message are filled in from the items that
+// open (the service desk is filled in, and it can be changed), and the subject and message are filled in from the items that
 // still need help. Nothing is sent anywhere: this is a prototype.
 
 const COURSES = ['Cell Biology', 'World History', 'Intro to Design']
 const LANGUAGES = ['Spanish', 'French', 'German', 'Portuguese', 'Hungarian', 'Arabic', 'Simplified Chinese']
 
-export default function AdminHelpModal({
+export default function HelpModal({
   open, items, onClose, onSend, draft,
 }: {
   open: boolean
@@ -39,7 +39,7 @@ export default function AdminHelpModal({
   items: HelpItem[]
   onClose: () => void
   onSend: () => void
-  // Another message in the same window, like the to-do list sent to the educator. The message to the admin when not set.
+  // Another message in the same window, like the to-do list sent to the educator. The help request when not set.
   draft?: MessageDraft
 }) {
   return (
@@ -53,7 +53,7 @@ function Form({ items, onClose, onSend, draft }: { items: HelpItem[]; onClose: (
   const list = items
     .map((r) => `- ${r.title}: ${r.detail || 'Needs a look.'}`)
     .join('\n')
-  const [to, setTo] = useState(draft?.to ?? 'Course support')
+  const [to, setTo] = useState(draft?.to ?? 'Service desk')
   const [subject, setSubject] = useState(draft?.subject ?? 'Help with the course copy')
   const [message, setMessage] = useState(
     draft ? draft.message(list) : `Hi,\n\nI am copying content into my course and the review found problems I need help with.\n\n${list}\n\nCan you help me fix them before the term starts?\n\nThank you`,
@@ -86,6 +86,7 @@ function Form({ items, onClose, onSend, draft }: { items: HelpItem[]; onClose: (
                 renderBeforeInput={<IconSearchLine />}
                 value={to}
                 onChange={(_e, v) => setTo(v)}
+                messages={!draft ? [{ type: 'hint', text: "Sent through your Canvas Inbox to your institution's service desk. Replies come to your Inbox." }] : undefined}
               />
             </div>
             <IconButton screenReaderLabel="Open the address book" onClick={() => {}}>

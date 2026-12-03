@@ -25,7 +25,7 @@ import FigmaAlert from './FigmaAlert'
 import StatusPill from './StatusPill'
 import ReadinessLoading from './ReadinessLoading'
 import { dimensionsOf, readiness } from './reviewCopyData'
-import AdminHelpModal from './AdminHelpModal'
+import HelpModal from './HelpModal'
 import type { TodoItem } from './rolloverData'
 import CoursePreviewModal from './CoursePreviewModal'
 import CriteriaModal from './CriteriaModal'
@@ -66,7 +66,7 @@ export default function LearningObjectReview({
   const card = !legacy
   const [selectedRows, setSelectedRows] = useState<string[]>([])
   const selected = selectedRows
-  // One message to the admin about the whole review, and whether it was sent.
+  // One help request about the whole review, and whether it was sent.
   const [helpOpen, setHelpOpen] = useState(false)
   const [messageSent, setMessageSent] = useState(false)
   // The toast goes away by itself.
@@ -603,7 +603,7 @@ export default function LearningObjectReview({
       <div role="status" aria-live="polite" style={{ position: 'fixed', top: t.space.lg, left: '50%', transform: 'translateX(-50%)', zIndex: 10000, width: 'min(32rem, calc(100% - 2rem))' }}>
         {messageSent && (
           <FigmaAlert variant="success" type="floating" dismissible onDismiss={() => setMessageSent(false)} closeLabel="Close the message">
-            Your help request was sent.
+            Your help request was sent to the service desk. Replies come to your Inbox.
           </FigmaAlert>
         )}
       </div>
@@ -695,7 +695,7 @@ export default function LearningObjectReview({
       {/* The course as it will look after the copy, with the choice made for each item. */}
       <CoursePreviewModal open={previewOpen} onClose={() => setPreviewOpen(false)} source={{ moduleIds, keepCurrent: merging, hidden: hiddenModules(dupes), scope, picked }} noteFor={previewNote} leftOut={(id) => rows.some((r) => itemIdOf(r) === id && choiceOf(r, choices) === 'leave')} />
       {!cut && <CriteriaModal open={criteriaOpen} onClose={() => setCriteriaOpen(false)} onRunCheck={() => setChecking(true)} running={checking} results={Object.fromEntries(readiness(rows, choices).map((x) => [x.rule.id, x.status]))} />}
-      <AdminHelpModal open={helpOpen} items={(rows.filter((r) => r.hasSuggestion && !done(r)).length ? rows.filter((r) => r.hasSuggestion && !done(r)) : rows.filter((r) => r.hasSuggestion)).map((r) => ({ title: r.title, detail: r.findings.map((f) => f.detail).join(' ') || r.note?.text || '' }))} onClose={() => setHelpOpen(false)} onSend={() => { setMessageSent(true); onHelpSent() }} />
+      <HelpModal open={helpOpen} items={(rows.filter((r) => r.hasSuggestion && !done(r)).length ? rows.filter((r) => r.hasSuggestion && !done(r)) : rows.filter((r) => r.hasSuggestion)).map((r) => ({ title: r.title, detail: r.findings.map((f) => f.detail).join(' ') || r.note?.text || '' }))} onClose={() => setHelpOpen(false)} onSend={() => { setMessageSent(true); onHelpSent() }} />
     </div>
   )
 }

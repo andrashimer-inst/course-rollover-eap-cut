@@ -5,7 +5,7 @@ import EditCriteria from './EditCriteria'
 import FigmaAlert from './FigmaAlert'
 import Pager from './Pager'
 import StatusPill from './StatusPill'
-import AdminHelpModal from './AdminHelpModal'
+import HelpModal from './HelpModal'
 import AutoSelect from './AutoSelect'
 import { CRITERIA } from './CriteriaModal'
 import type { AdminCourse } from './adminData'
@@ -411,7 +411,7 @@ export default function AdminCourseImport({ onNavigate, onOpenCourse }: { onNavi
         <div role="status" aria-live="polite" style={{ position: 'fixed', top: t.space.lg, left: '50%', transform: 'translateX(-50%)', zIndex: 10000, width: 'min(32rem, calc(100% - 2rem))' }}>
           {toast && <FigmaAlert variant="success" type="floating" dismissible onDismiss={() => setToast('')} closeLabel="Close the message">{toast}</FigmaAlert>}
         </div>
-        <AdminHelpModal
+        <HelpModal
           open={msgFor !== null}
           items={msgFor ? [{ title: msgFor.name, detail: msgFor.where }] : []}
           draft={msgFor ? {

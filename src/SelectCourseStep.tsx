@@ -17,7 +17,15 @@ const TEACHERS = [
   ...(SOURCE_COURSES.some(taughtByYou) ? ['You'] : []),
   ...[...new Set(SOURCE_COURSES.flatMap((c) => c.teachers))].filter((n) => n !== 'You').sort((a, b) => a.localeCompare(b)),
 ]
-const TEACHER_OPTIONS = [{ id: ANY, label: 'Anyone' }, ...TEACHERS.map((n) => ({ id: n, label: n }))]
+// Instructional Designer is a role in the list, not a person: it shows the courses an instructional designer built or maintains
+// (templates, shared sandboxes). Teaching assistants, observers and parents are not in the list.
+const DESIGNER = 'Instructional Designer'
+const TEACHER_OPTIONS = [
+  { id: ANY, label: 'Anyone' },
+  ...TEACHERS.map((n) => ({ id: n, label: n })),
+  { id: DESIGNER, label: DESIGNER },
+]
+const STATUS_OPTIONS = [{ id: ANY, label: 'Any status' }, { id: 'published', label: 'Published' }, { id: 'unpublished', label: 'Unpublished' }]
 
 const SUB_ACCOUNT_OPTIONS = [{ id: ANY, label: 'All sub-accounts' }, ...SUB_ACCOUNTS.map((n) => ({ id: n, label: n }))]
 
@@ -32,6 +40,7 @@ export default function SelectCourseStep({ selected, onSelect, bare = false }: {
   const [subAccount, setSubAccount] = useState(SUB_ACCOUNTS[3])
   // The list starts on the latest term. The first term of the list is the latest.
   const [term, setTerm] = useState(TERMS[0])
+  const [status, setStatus] = useState(ANY)
   const [page, setPage] = useState(1)
 
   const shown = useMemo(() => {
@@ -39,11 +48,12 @@ export default function SelectCourseStep({ selected, onSelect, bare = false }: {
     return SOURCE_COURSES.filter((c) => {
       if (q && !`${c.name} ${c.code} ${c.teachers.join(' ')}`.toLowerCase().includes(q)) return false
       if (subAccount !== ANY && c.subAccount !== subAccount) return false
-      if (taught !== ANY && !c.teachers.includes(taught)) return false
+      if (taught === DESIGNER ? c.designers.length === 0 : taught !== ANY && !c.teachers.includes(taught)) return false
+      if (status !== ANY && c.published !== (status === 'published')) return false
       if (term !== ANY && c.term !== term) return false
       return true
     })
-  }, [query, taught, term, subAccount])
+  }, [query, taught, term, subAccount, status])
 
   const rows = shown
 
@@ -97,6 +107,7 @@ export default function SelectCourseStep({ selected, onSelect, bare = false }: {
           />
         </div>
         {filter('Term', term, (v) => { setTerm(v); setPage(1) }, [{ id: ANY, label: 'Any term' }, ...TERMS.map((k) => ({ id: k, label: k }))])}
+        {filter('Status', status, (v) => { setStatus(v); setPage(1) }, STATUS_OPTIONS)}
       </div>
 
       {shown.length === 0 ? (
@@ -148,7 +159,8 @@ export default function SelectCourseStep({ selected, onSelect, bare = false }: {
                     <Text as="div" size="small" color="secondary">{[c.code, c.term, `SIS ID: ${c.sisId}`, `Last updated ${c.date}`].join('  •  ')}</Text>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: t.space.sm, alignItems: 'center' }}>
                       <StatusPill size="xs" color="neutral">{c.subAccount}</StatusPill>
-                      <Text size="small" color="secondary">Taught by {c.teachers.join(', ')}</Text>
+                      <StatusPill size="xs" color={c.published ? 'success' : 'neutral'}>{c.published ? 'Published' : 'Unpublished'}</StatusPill>
+                      <Text size="small" color="secondary">Taught by {c.teachers.join(', ')}{c.designers.length > 0 && ' • Instructional Designer'}</Text>
                     </div>
                   </div>
                 </div>

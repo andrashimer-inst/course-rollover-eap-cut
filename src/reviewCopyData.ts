@@ -116,7 +116,7 @@ export function buildTodo(args: {
   } else if (dates.mode === 'clear') {
     todo.push({ group: 'Set the dates', tag: 'No dates', tone: 'info', title: 'Set the dates of all items', detail: `${dated.length} items are copied with no date. They are listed on the course Settings page.` })
   } else if (dates.mode === 'keep') {
-    todo.push({ group: 'Set the dates', tag: 'Old dates', tone: 'info', title: 'Check the dates of all items', detail: `${dated.length} items keep their Fall 2026 dates. Move them in the new course if they do not fit the term.` })
+    todo.push({ group: 'Set the dates', tag: 'Old dates', tone: 'warning', title: 'Check the dates of all items', detail: `${dated.length} items keep their Fall 2026 dates. Review them and update any that fall outside the new term.` })
   } else {
     for (const item of dated) {
       const info = rowInfo(item, dates)
