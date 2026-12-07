@@ -115,3 +115,26 @@ export function previewItemOf(content?: string): { itemId?: string; title: strin
   const found = CONTENT_TYPES.flatMap((c) => (c.items.length ? c.items : [{ id: c.id, label: c.label }])).find((i) => i.label === m[1] || (kind === 'Syllabus' && i.id === 'syllabus'))
   return { itemId: found?.id, title: m[1], kind, meta: entry?.meta, where: m[3] ?? 'Not in a module', origin: ORIGIN.incoming }
 }
+
+// Assignment groups and their weights, as the gradebook has them. Quizzes sit in a group too. The weights add up to 100%.
+export const ASSIGNMENT_GROUPS: { name: string; weight: number; items: string[] }[] = [
+  { name: 'Reading and reflection', weight: 20, items: ['assignments:1', 'assignments:3'] },
+  { name: 'Projects', weight: 40, items: ['assignments:2', 'assignments:5'] },
+  { name: 'Peer work', weight: 20, items: ['assignments:4'] },
+  { name: 'Quizzes', weight: 20, items: ['quizzes:1', 'quizzes:2', 'quizzes:3'] },
+]
+// Copying only some items puts the assignments in this group, without weights.
+export const IMPORTED_GROUP = 'Imported Assignments'
+
+// The group an incoming assignment or quiz lands in. With the whole course its own group and weight come with it. With part of the course
+// it goes to the imported group, which has no weight. Anything else (pages, files, ...) has no group.
+export function groupOf(itemId: string, whole: boolean): { name: string; weight?: number } | undefined {
+  if (!itemId.startsWith('assignments:') && !itemId.startsWith('quizzes:')) return undefined
+  if (!whole) return { name: IMPORTED_GROUP }
+  const g = ASSIGNMENT_GROUPS.find((x) => x.items.includes(itemId))
+  return g ? { name: g.name, weight: g.weight } : undefined
+}
+
+// Said above every preview that has assignments or quizzes in it.
+export const GROUPS_NOTE_WHOLE = 'Assignment groups and their weights come with the whole course. The weights add up to 100%.'
+export const GROUPS_NOTE_PART = 'The assignments and quizzes you selected go into a group called Imported Assignments. Groups and weights are not copied, so set them in the gradebook after the copy.'

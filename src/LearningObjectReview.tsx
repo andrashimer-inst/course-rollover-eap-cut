@@ -102,9 +102,9 @@ export default function LearningObjectReview({
   const moduleRows = shown.filter((r) => !r.courseWide && inModule.has(itemIdOf(r)))
   const standaloneRows = shown.filter((r) => !r.courseWide && !inModule.has(itemIdOf(r)))
 
-  // The filter above the table. It is shared by the three tabs and starts on "Has findings". It counts the rows of the table, so the numbers match the findings.
+  // The filter above the table. It is shared by the three tabs and starts on "All findings". It counts the rows of the table, so the numbers match the findings.
   // The findings filter shows one choice at a time: all findings, nothing found, has findings, or one kind of finding (the pills of the rows).
-  // It is shared by the three tabs. A filter value is 'all', 'none', 'found', or 'rule:<id>'. It starts on "Has findings".
+  // It is shared by the three tabs. A filter value is 'all', 'none', 'found', or 'rule:<id>'. It starts on "All findings".
   const [filter, setFilter] = useState<string>('found')
   const matches = (r: ReviewRow, f: string) =>
     f === 'all' ? true : f === 'none' ? !r.hasSuggestion : f === 'found' ? r.hasSuggestion : r.findings.some((x) => `rule:${x.rule.id}` === f)
@@ -210,7 +210,7 @@ export default function LearningObjectReview({
                 renderLabel={<ScreenReaderContent>Bulk action</ScreenReaderContent>}
                 placeholder="Select action"
                 value={bulk}
-                onChange={(_e, { value }) => { const c = String(value) as Choice | ''; if (c && pending(c) > 0) run(c); setBulk('') }}
+                onChange={(_e, { value }) => { const c = String(value) as Choice | ''; if (c && pending(c) > 0) { run(c); setSelected([]) } setBulk('') }}
               >
                 {/* The empty option keeps the field on "Select action", so no real choice looks picked before it is. */}
                 <SimpleSelect.Option id="bulk-none" value="">Select action</SimpleSelect.Option>
@@ -344,6 +344,8 @@ export default function LearningObjectReview({
           />
           {selected.length > 0 ? bulkControls : <Text color="secondary">For bulk actions, select one or more items.</Text>}
         </div>
+        {/* An action can move every ticked item out of the filter. The bulk bar stays, and only the list says nothing is left. */}
+        {subset.length === 0 && <Text as="p">No items match this filter.</Text>}
         {groups.map((g) => {
           const inGroup = subset.filter((r) => r.group === g)
           const all = rows.filter((r) => r.group === g && r.typeId !== 'modules' && !r.extra)
@@ -560,12 +562,13 @@ export default function LearningObjectReview({
         <div style={{ width: '18rem', maxWidth: '100%' }}>
           {shownKinds(list).length > 0 && <style>{`[id$="filter-rule-${shownKinds(list)[0][0]}"] { border-top: ${t.borderWidth} solid ${t.strokeBase}; }`}</style>}
           <SimpleSelect
+            key={`findings-${filter}-${countOf(list, filter)}`}
             renderLabel={<Text weight="bold">Findings</Text>}
             value={filter}
             onChange={(_e, { value }) => { setFilter(String(value)); setSelected([]) }}
           >
-            <SimpleSelect.Option id="filter-all" value="all">{`All findings (${countOf(list, 'all')})`}</SimpleSelect.Option>
-            <SimpleSelect.Option id="filter-found" value="found">{`Has findings (${countOf(list, 'found')})`}</SimpleSelect.Option>
+            <SimpleSelect.Option id="filter-all" value="all">{`All items (${countOf(list, 'all')})`}</SimpleSelect.Option>
+            <SimpleSelect.Option id="filter-found" value="found">{`All findings (${countOf(list, 'found')})`}</SimpleSelect.Option>
             <SimpleSelect.Option id="filter-none" value="none">{`Nothing found (${countOf(list, 'none')})`}</SimpleSelect.Option>
             {/* The specific kinds of finding. A line above the first one sets them apart (see the style above). */}
             {shownKinds(list).map(([id, label]) => (
@@ -575,6 +578,7 @@ export default function LearningObjectReview({
         </div>
         <div style={{ width: '14rem', maxWidth: '100%' }}>
           <SimpleSelect
+            key={`review-${reviewFilter}-${reviewCount(list, reviewFilter)}`}
             renderLabel={<Text weight="bold">Review status</Text>}
             value={reviewFilter}
             onChange={(_e, { value }) => { setReviewFilter(String(value) as 'all' | 'todo' | 'reviewed'); setSelected([]) }}
@@ -661,13 +665,13 @@ export default function LearningObjectReview({
       }}>
         <Tabs.Panel id="tab-modules" renderTitle={`Modules (${moduleLeft})`} isSelected={tab === 0} padding={tabGap}>
           {moduleRows.length > 0
-            ? bigCard('Modules', moduleRows, filtered(moduleRows).length > 0 ? moduleCardList(filtered(moduleRows)) : <Text as="p">No items match this filter.</Text>)
+            ? bigCard('Modules', moduleRows, moduleCardList(filtered(moduleRows)))
             : <Text as="p">No items in modules to review.</Text>}
         </Tabs.Panel>
         <Tabs.Panel id="tab-objects" renderTitle={`Learning objects (${objectsLeft})`} isSelected={tab === 1} padding={tabGap}>
           {/* This tab lists what you chose on the previous page that is copied without a module. */}
           {standaloneRows.length > 0 ? (
-            bigCard('Learning objects', standaloneRows, filtered(standaloneRows).length > 0 ? moduleCardList(filtered(standaloneRows)) : <Text as="p">No items match this filter.</Text>)
+            bigCard('Learning objects', standaloneRows, moduleCardList(filtered(standaloneRows)))
           ) : (
             <div
               style={card ? { background: t.containerColor, borderRadius: t.radiusCardMd, boxShadow: t.shadowResting, padding: t.space.xxl } : undefined}

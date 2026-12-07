@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
   Checkbox,
@@ -20,7 +20,7 @@ import {
   Tooltip,
   View,
 } from '@instructure/ui/v11_7'
-import { CONTENT_TYPES, CURRENT_MODULES, MODULE_ENTRIES, ORIGIN, PREVIEW_KINDS, PREVIEW_NOTE } from './courseContentData'
+import { ASSIGNMENT_GROUPS, CONTENT_TYPES, CURRENT_MODULES, GROUPS_NOTE_PART, GROUPS_NOTE_WHOLE, MODULE_ENTRIES, ORIGIN, PREVIEW_KINDS, PREVIEW_NOTE, groupOf } from './courseContentData'
 import { TYPE_ICON, countPicked, keys, pulledInBy, withPulledIn } from './contentHelpers'
 import type { CopyMode, Picked, Scope } from './contentHelpers'
 import type { ContentType, ModuleEntry } from './courseContentData'
@@ -39,7 +39,8 @@ const MODULES = CONTENT_TYPES.find((c) => c.id === 'modules')!.items
 const OBJECTS_NOTE = "These items aren't part of any module. They're copied on their own."
 const PREVIEW_DESCRIPTION = `The course as it will look after the copy. ${PREVIEW_NOTE}`
 
-const SORTED_TYPES = [...CONTENT_TYPES].sort((a, b) => Number(a.items.length > 0) - Number(b.items.length > 0) || a.label.localeCompare(b.label))
+// Modules come first, with a divider below them. The other types follow: those with no items first, then by name.
+const SORTED_TYPES = [...CONTENT_TYPES].sort((a, b) => Number(b.id === 'modules') - Number(a.id === 'modules') || Number(a.items.length > 0) - Number(b.items.length > 0) || a.label.localeCompare(b.label))
 
 // Step 2 of the copy wizard: content to copy. Two cards to choose from: the whole course, or part of it.
 // "Part of it" opens a list of learning objects to tick. Whenever modules are copied, a preview shows how the course looks.
@@ -500,8 +501,8 @@ export default function ContentStep({
                 const expanded = !!open[type.id]
                 const rowFill = `color-mix(in srgb, ${t.textColor} 5%, ${t.containerColor})`
                 return (
+                  <Fragment key={type.id}>
                   <div
-                    key={type.id}
                     style={{
                       background: t.containerColor,
                       border: `${t.borderWidth} solid ${t.borderColor}`,
@@ -565,6 +566,8 @@ export default function ContentStep({
                       )
                     })}
                   </div>
+                  {type.id === 'modules' && <div role="separator" style={{ borderBlockStart: `${t.borderWidth} solid ${t.borderColor}` }} />}
+                  </Fragment>
                 )
               })}
             </div>
@@ -576,7 +579,7 @@ export default function ContentStep({
         <div style={{ flex: '1 1 24rem', minWidth: 0 }}>
           {/* Two ways to look at the same copy, chosen with the dropdown inside the card: by module, or by learning object. */}
           {previewTab === 0 ? (
-            <CoursePreview moduleIds={comingModules.map((m) => m.id)} keepCurrent={keepCurrent} highlightNew hidden={hidden} description={PREVIEW_DESCRIPTION} headerExtra={viewSelect} onOpenItem={setOpenItem} />
+            <CoursePreview scope={scope} moduleIds={comingModules.map((m) => m.id)} keepCurrent={keepCurrent} highlightNew hidden={hidden} description={PREVIEW_DESCRIPTION} headerExtra={viewSelect} onOpenItem={setOpenItem} />
           ) : (
             <ObjectsPreview scope={scope} picked={picked} keepCurrent={keepCurrent} description={PREVIEW_DESCRIPTION} headerExtra={viewSelect} onOpenItem={setOpenItem} />
           )}
@@ -604,12 +607,32 @@ function useThisCopyColors() {
   return { bar, text, pill: { background: text, text: bar } }
 }
 
+// What happens to assignment groups and weights: one line above a preview that has assignments or quizzes in it.
+function GroupsNote({ scope, hasGraded }: { scope?: Scope; hasGraded: boolean }) {
+  if (!scope || !hasGraded) return null
+  return <Text as="div" size="small" color="secondary">{scope === 'whole' ? GROUPS_NOTE_WHOLE : GROUPS_NOTE_PART}</Text>
+}
 // The same copy, listed by learning object instead of by module. Each type is a group. Every row says where it comes from.
 export function ObjectsPreview({ scope, picked, keepCurrent, description = '', headerExtra, bare = false, showFindings = false, leftOut, noteFor, onOpenItem, cards = true }: { cards?: boolean; scope: Scope; picked: Picked; keepCurrent: boolean; description?: string; headerExtra?: ReactNode; bare?: boolean; showFindings?: boolean; leftOut?: (itemId: string) => boolean; noteFor?: (itemId: string) => ReactNode; onOpenItem?: (item: PreviewItem) => void }) {
   const t = useSurfaceTokens()
   const legacy = useAppThemeKey() === 'legacy'
   const thisCopy = useThisCopyColors()
   const rowFill = `color-mix(in srgb, ${t.textColor} 5%, ${t.containerColor})`
+  const whole = scope === 'whole'
+  // Assignments and quizzes are listed by assignment group, each with its weight. What is already in the course comes first, without a group.
+  const sectionsOf = (typeId: string, rows: { id: string; label: string; origin: string }[]) => {
+    if (typeId !== 'assignments' && typeId !== 'quizzes') return [{ title: undefined as string | undefined, weight: undefined as number | undefined, rows }]
+    const out: { title?: string; weight?: number; rows: typeof rows }[] = []
+    const existing = rows.filter((r) => r.origin !== ORIGIN.incoming)
+    if (existing.length) out.push({ rows: existing })
+    const incoming = rows.filter((r) => r.origin === ORIGIN.incoming)
+    if (!whole) { if (incoming.length) out.push({ title: groupOf(incoming[0].id, false)?.name, rows: incoming }); return out }
+    for (const g of ASSIGNMENT_GROUPS) {
+      const inGroup = incoming.filter((r) => g.items.includes(r.id))
+      if (inGroup.length) out.push({ title: g.name, weight: g.weight, rows: inGroup })
+    }
+    return out
+  }
   const groups = SORTED_TYPES.filter((type) => type.id !== 'modules').map((type) => {
     const coming = (type.items.length ? type.items : [{ id: type.id, label: type.label }])
       .filter((i) => scope === 'whole' || picked[i.id])
@@ -649,6 +672,7 @@ export function ObjectsPreview({ scope, picked, keepCurrent, description = '', h
       {!bare && heading}
       {/* Under the tabs: in a window and in step 5 the tabs are above this list, in step 2 they are part of the heading. */}
       <Text as="div" color="secondary">{OBJECTS_NOTE}</Text>
+      <GroupsNote scope={scope} hasGraded={groups.some((g) => g.type.id === 'assignments' || g.type.id === 'quizzes')} />
       {groups.length === 0 && <Text as="p" color="secondary">No learning objects are selected yet.</Text>}
       {groups.map(({ type, rows }) => (
         <div key={type.id} style={cards ? { background: t.containerColor, border: `${t.borderWidth} solid ${t.borderColor}`, borderRadius: t.radiusCardMd, boxShadow: legacy ? undefined : t.shadowResting, padding: t.space.lg, display: 'flex', flexDirection: 'column', gap: t.space.md } : { border: `${t.borderWidth} solid ${t.borderColor}`, borderRadius: legacy ? undefined : t.radiusMd, overflow: 'hidden' }}>
@@ -657,7 +681,15 @@ export function ObjectsPreview({ scope, picked, keepCurrent, description = '', h
             {cards ? <Heading level="h4" as="h3">{type.label}</Heading> : <Text weight="bold">{type.label}</Text>}
             <Text size="small" color="secondary">({rows.length})</Text>
           </div>
-          {rows.map((r) => (
+          {sectionsOf(type.id, rows).map((sec, si) => (
+          <Fragment key={si}>
+          {sec.title && (
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: t.space.sm, paddingBlockStart: si > 0 || !cards ? t.space.sm : 0 }}>
+              <Text weight="bold">{sec.title}</Text>
+              {sec.weight !== undefined && <StatusPill size="xs" color="neutral">{`${sec.weight}% of total`}</StatusPill>}
+            </div>
+          )}
+          {sec.rows.map((r) => (
             <div
               key={r.id}
               onClick={onOpenItem && PREVIEW_TYPES.has(type.id) ? () => openRow(type, r) : undefined}
@@ -677,6 +709,8 @@ export function ObjectsPreview({ scope, picked, keepCurrent, description = '', h
               {noteFor?.(r.id)}
             </div>
           ))}
+          </Fragment>
+          ))}
         </div>
       ))}
     </section>
@@ -685,8 +719,10 @@ export function ObjectsPreview({ scope, picked, keepCurrent, description = '', h
 
 // How the course looks with the modules that are copied: grey module bars with their items under them.
 export function CoursePreview({
-  moduleIds, keepCurrent, highlightNew, hidden, hiddenItems, noteFor, metaFor, title, titleSize = 'large', description, headerExtra, bare = false, showFindings = false, leftOut, onOpenItem, cards = true,
+  moduleIds, keepCurrent, highlightNew, hidden, hiddenItems, noteFor, metaFor, title, titleSize = 'large', description, headerExtra, bare = false, showFindings = false, leftOut, onOpenItem, cards = true, scope,
 }: {
+  // Whole course or part of it: the groups and weights of assignments come over only with the whole course.
+  scope?: Scope
   moduleIds: string[]
   keepCurrent: boolean
   highlightNew: boolean
@@ -739,6 +775,16 @@ export function CoursePreview({
       {headerExtra}
     </div>
   )
+  const moduleWeight: Record<string, number> = {}
+  const seenGroups = new Set<string>()
+  for (const m of list) {
+    moduleWeight[m.id] = 0
+    if (!m.isNew) continue
+    for (const e of m.entries.filter((x) => !hiddenItems?.has(x.itemId))) {
+      const g = groupOf(e.itemId, true)
+      if (g && g.weight !== undefined && !seenGroups.has(g.name)) { seenGroups.add(g.name); moduleWeight[m.id] += g.weight }
+    }
+  }
   return (
     <section aria-labelledby={bare ? undefined : 'course-preview'} aria-label={bare ? 'Course preview' : undefined} style={{ display: 'flex', flexDirection: 'column', gap: t.space.lg }}>
       {/* In Light and Dark the title sits inside the card. Legacy has no card, so it stays above the list. */}
@@ -756,6 +802,7 @@ export function CoursePreview({
         }}
       >
         {!legacy && !bare && heading}
+        <GroupsNote scope={scope} hasGraded={coming.some((m) => m.entries.some((e) => e.kind === 'assignment' || e.kind === 'quiz'))} />
         {list.map((m) => (
           <div
             key={m.id}
@@ -809,6 +856,8 @@ export function CoursePreview({
                   {m.isNew ? ORIGIN.incoming : m.source === 'manual' ? ORIGIN.manual : ORIGIN.earlier}
                 </StatusPill>
                 <span style={{ flex: 1 }} />
+                {/* Each assignment group's weight is counted once, in the first module that holds one of its items, so the pills add up to 100%. */}
+                {m.isNew && scope === 'whole' && moduleWeight[m.id] > 0 && <StatusPill size="xs" color="neutral">{moduleWeight[m.id]}% of total</StatusPill>}
                 {cards && <span aria-hidden="true" style={{ display: 'inline-flex' }}>{closed[m.id] ? <IconArrowOpenDownSolid /> : <IconArrowOpenUpSolid />}</span>}
               </button>
             </View>
@@ -844,6 +893,17 @@ export function CoursePreview({
             ))}
           </div>
         ))}
+        {/* Groups whose items are not in any module: their weight is listed here so all the weights still add up to 100%. */}
+        {scope === 'whole' && (() => {
+          const rest = ASSIGNMENT_GROUPS.filter((g) => !seenGroups.has(g.name))
+          if (!rest.length) return null
+          return (
+            <div style={{ display: 'flex', alignItems: 'center', gap: t.space.sm, flexWrap: 'wrap' }}>
+              <Text color="secondary">Not in a module:</Text>
+              {rest.map((g) => <StatusPill key={g.name} size="xs" color="neutral">{g.name}, {g.weight}% of total</StatusPill>)}
+            </div>
+          )
+        })()}
       </div>
     </section>
   )

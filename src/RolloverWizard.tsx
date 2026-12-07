@@ -485,10 +485,11 @@ export default function RolloverWizard({
   const [bringInfo, setBringInfo] = useState({ count: 0, none: false });
   const undecided = useMemo(() => rows.filter((r) => choiceOf(r, choices) === undefined), [rows, choices]);
   const toTopAfterClose = useRef(false);
-  const bringAsIs = () => {
+  // `choice` is what the items with no choice get: "bring" includes them as they are, "fix" includes them and adds them to the to-do list.
+  const bringAsIs = (choice: "bring" | "fix" = "bring") => {
     toTopAfterClose.current = true;
     const next = { ...choices };
-    for (const r of undecided) next[r.id] = "bring";
+    for (const r of undecided) next[r.id] = choice;
     setChoices(next);
     setConfirmBring(false);
     go(step + 1);
@@ -804,7 +805,7 @@ export default function RolloverWizard({
       </div>
       )}
       {/* Closing the window gives the focus back to the button that opened it, which scrolls the page down to it. The next step starts at the top instead. */}
-      <Modal open={confirmBring} onDismiss={() => setConfirmBring(false)} size="small" label="Include everything" shouldCloseOnDocumentClick={false} shouldReturnFocus={false} onExited={() => { if (toTopAfterClose.current) window.scrollTo(0, 0); toTopAfterClose.current = false; }}>
+      <Modal open={confirmBring} onDismiss={() => setConfirmBring(false)} size="medium" label="Include everything" shouldCloseOnDocumentClick={false} shouldReturnFocus={false} onExited={() => { if (toTopAfterClose.current) window.scrollTo(0, 0); toTopAfterClose.current = false; }}>
         <Modal.Header>
           <CloseButton placement="end" offset="small" onClick={() => setConfirmBring(false)} screenReaderLabel="Close" />
           <Heading level="h2">Include everything?</Heading>
@@ -812,14 +813,15 @@ export default function RolloverWizard({
         <Modal.Body>
           <Text as="p">
             {bringInfo.none
-              ? `You haven't chosen anything in the review. If you continue, the ${bringInfo.count} items with no choice are included in the copy as they are, and nothing is left out.`
-              : `${bringInfo.count} ${bringInfo.count === 1 ? "item has" : "items have"} no choice yet. If you continue, ${bringInfo.count === 1 ? "it is" : "they are"} included in the copy as ${bringInfo.count === 1 ? "it is" : "they are"}. The choices you made stay.`}
+              ? `You haven't chosen anything in the review. If you continue, the ${bringInfo.count} items with no choice are included in the copy as they are, and nothing is left out. To also list them on your to-do list, choose Include and add to to-do list.`
+              : `${bringInfo.count} ${bringInfo.count === 1 ? "item has" : "items have"} no choice yet. If you continue, ${bringInfo.count === 1 ? "it is" : "they are"} included in the copy as ${bringInfo.count === 1 ? "it is" : "they are"}. The choices you made stay. To also list ${bringInfo.count === 1 ? "it" : "them"} on your to-do list, choose Include and add to to-do list.`}
           </Text>
         </Modal.Body>
         <Modal.Footer>
           <div style={{ display: "flex", gap: "0.75rem" }}>
-            <Button onClick={() => setConfirmBring(false)}>Back to the review</Button>
-            <Button color="primary" onClick={bringAsIs}>Include and continue</Button>
+            <Button onClick={() => setConfirmBring(false)}>Cancel</Button>
+            <Button onClick={() => bringAsIs("fix")}>Include and add to to-do list</Button>
+            <Button color="primary" onClick={() => bringAsIs("bring")}>Include and continue</Button>
           </div>
         </Modal.Footer>
       </Modal>

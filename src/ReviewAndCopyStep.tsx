@@ -121,7 +121,7 @@ export default function ReviewAndCopyStep({
           ) : (
             <Tabs onRequestTabChange={(_e, { index }) => setViewTab(index)}>
               <Tabs.Panel id="final-modules" renderTitle="Modules" variant="secondary" isSelected={viewTab === 0} padding="general.spaceMd 0 0 0">
-                <CoursePreview bare showFindings leftOut={(id) => !included(id)} moduleIds={moduleIds} keepCurrent={merging} highlightNew hidden={hidden} noteFor={noteFor} metaFor={dateMetaFor(dates, included)} onOpenItem={setOpenItem} />
+                <CoursePreview scope={scope} bare showFindings leftOut={(id) => !included(id)} moduleIds={moduleIds} keepCurrent={merging} highlightNew hidden={hidden} noteFor={noteFor} metaFor={dateMetaFor(dates, included)} onOpenItem={setOpenItem} />
               </Tabs.Panel>
               <Tabs.Panel id="final-objects" renderTitle="Learning objects" variant="secondary" isSelected={viewTab === 1} padding="general.spaceMd 0 0 0">
                 <ObjectsPreview bare showFindings leftOut={(id) => !included(id)} scope={scope} picked={withPulledIn(picked)} keepCurrent={merging} noteFor={noteFor} onOpenItem={setOpenItem} />

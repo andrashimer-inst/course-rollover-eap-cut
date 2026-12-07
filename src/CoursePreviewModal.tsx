@@ -67,7 +67,7 @@ export default function CoursePreviewModal({
           <Text as="div" color="secondary">{PREVIEW_NOTE}</Text>
           <Tabs onRequestTabChange={(_e, { index }) => setTab(index)}>
             <Tabs.Panel id="preview-modules" renderTitle="Modules" isSelected={tab === 0} padding="general.spaceMd 0 0 0">
-              <CoursePreview cards={cards} bare showFindings leftOut={leftOut} moduleIds={source.moduleIds} keepCurrent={source.keepCurrent} highlightNew hidden={source.hidden} noteFor={noteFor} metaFor={metaFor} onOpenItem={setItem} />
+              <CoursePreview scope={source.scope} cards={cards} bare showFindings leftOut={leftOut} moduleIds={source.moduleIds} keepCurrent={source.keepCurrent} highlightNew hidden={source.hidden} noteFor={noteFor} metaFor={metaFor} onOpenItem={setItem} />
             </Tabs.Panel>
             <Tabs.Panel id="preview-objects" renderTitle="Learning objects" isSelected={tab === 1} padding="general.spaceMd 0 0 0">
               <ObjectsPreview cards={cards} bare showFindings leftOut={leftOut} scope={source.scope} picked={withPulledIn(source.picked)} keepCurrent={source.keepCurrent} noteFor={noteFor} onOpenItem={setItem} />
