@@ -620,16 +620,8 @@ export function ObjectsPreview({ scope, picked, keepCurrent, description = '', h
   const rowFill = `color-mix(in srgb, ${t.textColor} 5%, ${t.containerColor})`
   // Assignments and quizzes are listed by assignment group, each with its weight. What is already in the course comes first, without a group.
   const sectionsOf = (typeId: string, rows: { id: string; label: string; origin: string }[]) => {
-    if (typeId !== 'assignments' && typeId !== 'quizzes') return [{ title: undefined as string | undefined, weight: undefined as number | undefined, rows }]
-    const out: { title?: string; weight?: number; rows: typeof rows }[] = []
-    const existing = rows.filter((r) => r.origin !== ORIGIN.incoming)
-    if (existing.length) out.push({ rows: existing })
-    const incoming = rows.filter((r) => r.origin === ORIGIN.incoming)
-    for (const g of ASSIGNMENT_GROUPS) {
-      const inGroup = incoming.filter((r) => g.items.includes(r.id))
-      if (inGroup.length) out.push({ title: g.name, weight: g.weight, rows: inGroup })
-    }
-    return out
+    void typeId
+    return [{ title: undefined as string | undefined, weight: undefined as number | undefined, rows }]
   }
   const groups = SORTED_TYPES.filter((type) => type.id !== 'modules').map((type) => {
     const coming = (type.items.length ? type.items : [{ id: type.id, label: type.label }])
@@ -670,7 +662,6 @@ export function ObjectsPreview({ scope, picked, keepCurrent, description = '', h
       {!bare && heading}
       {/* Under the tabs: in a window and in step 5 the tabs are above this list, in step 2 they are part of the heading. */}
       <Text as="div" color="secondary">{OBJECTS_NOTE}</Text>
-      <GroupsNote scope={scope} hasGraded={groups.some((g) => g.type.id === 'assignments' || g.type.id === 'quizzes')} />
       {groups.length === 0 && <Text as="p" color="secondary">No learning objects are selected yet.</Text>}
       {groups.map(({ type, rows }) => (
         <div key={type.id} style={cards ? { background: t.containerColor, border: `${t.borderWidth} solid ${t.borderColor}`, borderRadius: t.radiusCardMd, boxShadow: legacy ? undefined : t.shadowResting, padding: t.space.lg, display: 'flex', flexDirection: 'column', gap: t.space.md } : { border: `${t.borderWidth} solid ${t.borderColor}`, borderRadius: legacy ? undefined : t.radiusMd, overflow: 'hidden' }}>
