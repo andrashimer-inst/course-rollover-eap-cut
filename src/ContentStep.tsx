@@ -20,7 +20,7 @@ import {
   Tooltip,
   View,
 } from '@instructure/ui/v11_7'
-import { ASSIGNMENT_GROUPS, CONTENT_TYPES, CURRENT_MODULES, GROUPS_NOTE_PART, GROUPS_NOTE_WHOLE, MODULE_ENTRIES, ORIGIN, PREVIEW_KINDS, PREVIEW_NOTE, groupOf } from './courseContentData'
+import { ASSIGNMENT_GROUPS, CONTENT_TYPES, CURRENT_MODULES, GROUPS_NOTE_WHOLE, MODULE_ENTRIES, ORIGIN, PREVIEW_KINDS, PREVIEW_NOTE, groupOf } from './courseContentData'
 import { TYPE_ICON, countPicked, keys, pulledInBy, withPulledIn } from './contentHelpers'
 import type { CopyMode, Picked, Scope } from './contentHelpers'
 import type { ContentType, ModuleEntry } from './courseContentData'
@@ -609,8 +609,8 @@ function useThisCopyColors() {
 
 // What happens to assignment groups and weights: one line above a preview that has assignments or quizzes in it.
 function GroupsNote({ scope, hasGraded }: { scope?: Scope; hasGraded: boolean }) {
-  if (!scope || !hasGraded) return null
-  return <Text as="div" size="small" color="secondary">{scope === 'whole' ? GROUPS_NOTE_WHOLE : GROUPS_NOTE_PART}</Text>
+  if (scope !== 'whole' || !hasGraded) return null
+  return <Text as="div" size="small" color="secondary">{GROUPS_NOTE_WHOLE}</Text>
 }
 // The same copy, listed by learning object instead of by module. Each type is a group. Every row says where it comes from.
 export function ObjectsPreview({ scope, picked, keepCurrent, description = '', headerExtra, bare = false, showFindings = false, leftOut, noteFor, onOpenItem, cards = true }: { cards?: boolean; scope: Scope; picked: Picked; keepCurrent: boolean; description?: string; headerExtra?: ReactNode; bare?: boolean; showFindings?: boolean; leftOut?: (itemId: string) => boolean; noteFor?: (itemId: string) => ReactNode; onOpenItem?: (item: PreviewItem) => void }) {
@@ -618,7 +618,6 @@ export function ObjectsPreview({ scope, picked, keepCurrent, description = '', h
   const legacy = useAppThemeKey() === 'legacy'
   const thisCopy = useThisCopyColors()
   const rowFill = `color-mix(in srgb, ${t.textColor} 5%, ${t.containerColor})`
-  const whole = scope === 'whole'
   // Assignments and quizzes are listed by assignment group, each with its weight. What is already in the course comes first, without a group.
   const sectionsOf = (typeId: string, rows: { id: string; label: string; origin: string }[]) => {
     if (typeId !== 'assignments' && typeId !== 'quizzes') return [{ title: undefined as string | undefined, weight: undefined as number | undefined, rows }]
@@ -626,7 +625,6 @@ export function ObjectsPreview({ scope, picked, keepCurrent, description = '', h
     const existing = rows.filter((r) => r.origin !== ORIGIN.incoming)
     if (existing.length) out.push({ rows: existing })
     const incoming = rows.filter((r) => r.origin === ORIGIN.incoming)
-    if (!whole) { if (incoming.length) out.push({ title: groupOf(incoming[0].id, false)?.name, rows: incoming }); return out }
     for (const g of ASSIGNMENT_GROUPS) {
       const inGroup = incoming.filter((r) => g.items.includes(r.id))
       if (inGroup.length) out.push({ title: g.name, weight: g.weight, rows: inGroup })
@@ -857,7 +855,7 @@ export function CoursePreview({
                 </StatusPill>
                 <span style={{ flex: 1 }} />
                 {/* Each assignment group's weight is counted once, in the first module that holds one of its items, so the pills add up to 100%. */}
-                {m.isNew && scope === 'whole' && moduleWeight[m.id] > 0 && <StatusPill size="xs" color="neutral">{moduleWeight[m.id]}% of total</StatusPill>}
+                {m.isNew && scope && moduleWeight[m.id] > 0 && <StatusPill size="xs" color="neutral">{moduleWeight[m.id]}% of total</StatusPill>}
                 {cards && <span aria-hidden="true" style={{ display: 'inline-flex' }}>{closed[m.id] ? <IconArrowOpenDownSolid /> : <IconArrowOpenUpSolid />}</span>}
               </button>
             </View>
