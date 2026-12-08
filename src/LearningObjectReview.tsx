@@ -69,6 +69,13 @@ export default function LearningObjectReview({
   // One help request about the whole review, and whether it was sent.
   const [helpOpen, setHelpOpen] = useState(false)
   const [messageSent, setMessageSent] = useState(false)
+  // A success toast after an action on one item or on the ticked items. It goes away by itself.
+  const [toast, setToast] = useState('')
+  useEffect(() => {
+    if (!toast) return
+    const id = window.setTimeout(() => setToast(''), 5000)
+    return () => window.clearTimeout(id)
+  }, [toast])
   // The toast goes away by itself.
   useEffect(() => {
     if (!messageSent) return
@@ -134,8 +141,10 @@ export default function LearningObjectReview({
   const pending = (c: Choice) => rows.filter((r) => selected.includes(r.id) && targetOf(r, c) !== undefined && choiceOf(r, choices) !== c).length
   const run = (c: Choice) => {
     const next = { ...choices }
-    for (const r of rows) if (selected.includes(r.id) && targetOf(r, c)) next[r.id] = c
+    let n = 0
+    for (const r of rows) if (selected.includes(r.id) && targetOf(r, c) && choiceOf(r, choices) !== c) { next[r.id] = c; n++ }
     setChoices(next)
+    setToast(`${n} ${n === 1 ? 'item is' : 'items are'} set to "${CHOICE_LABEL[c]}".`)
   }
 
   const toggle = (id: string) => setSelected(selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id])
@@ -223,7 +232,7 @@ export default function LearningObjectReview({
               size="small"
               color="secondary"
               interaction={rows.some((r) => selected.includes(r.id) && choices[r.id] !== undefined) ? 'enabled' : 'disabled'}
-              onClick={() => { const next = { ...choices }; for (const r of rows) if (selected.includes(r.id)) delete next[r.id]; setChoices(next) }}
+              onClick={() => { const next = { ...choices }; let n = 0; for (const r of rows) if (selected.includes(r.id) && next[r.id] !== undefined) { delete next[r.id]; n++ } setChoices(next); setToast(`Choices are reset for ${n} ${n === 1 ? 'item' : 'items'}.`) }}
             >
               Reset choices
             </Button>
@@ -282,10 +291,13 @@ export default function LearningObjectReview({
                           choice,
                           (r.options ?? CHOICES).map((c) => ({ id: c, label: choiceLabel(r, c) })),
                           (id) => {
-                            if (id !== '') setChoices({ ...choices, [r.id]: id as Choice })
-                            else {
+                            if (id !== '') {
+                              setChoices({ ...choices, [r.id]: id as Choice })
+                              setToast(`${r.title} is set to "${choiceLabel(r, id as Choice)}".`)
+                            } else {
                               const { [r.id]: _taken, ...rest } = choices
                               setChoices(rest)
+                              setToast(`The choice for ${r.title} is reset.`)
                             }
                           },
                           r.hasSuggestion,
@@ -608,6 +620,11 @@ export default function LearningObjectReview({
         {messageSent && (
           <FigmaAlert variant="success" type="floating" dismissible onDismiss={() => setMessageSent(false)} closeLabel="Close the message">
             Your help request was sent to the service desk. Replies come to your Inbox.
+          </FigmaAlert>
+        )}
+        {toast && !messageSent && (
+          <FigmaAlert variant="success" type="floating" dismissible onDismiss={() => setToast('')} closeLabel="Close the message">
+            {toast}
           </FigmaAlert>
         )}
       </div>
