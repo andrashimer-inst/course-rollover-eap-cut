@@ -58,7 +58,7 @@ const USER_NAME = 'User Name'
 const COURSE = { name: 'Cell Biology', items: COURSE_NAV }
 const DESCRIPTION = 'Use the Import Content tool to migrate course materials from other sources into this course.'
 
-const CONTENT_TYPES = ['Copy a Canvas course or learning objects', 'Canvas Course Export Package', 'Zip file', 'QTI .zip file']
+const CONTENT_TYPES = ['Copy a Canvas course or course elements', 'Canvas Course Export Package', 'Zip file', 'QTI .zip file']
 
 
 // Tables sit directly on the page background, so every table part gets a transparent fill.

@@ -6,8 +6,8 @@ import { withPulledIn } from './contentHelpers'
 import type { Picked, Scope } from './contentHelpers'
 import type { EducatorComment } from './rolloverData'
 
-// Sample data for the "Learning object review" step. Everything here is made up.
-// Each learning object that is copied is checked against the readiness criteria of the account and against the comments
+// Sample data for the "Course element review" step. Everything here is made up.
+// Each course element that is copied is checked against the readiness criteria of the account and against the comments
 // the teaching team left. Where something is found, the row says what and why, and the educator chooses what to do.
 
 // bring: include it in the copy. fix: include it and put it on my to-do list. leave: leave it out of the copy.
@@ -36,7 +36,7 @@ export type ReviewRow = {
   kindLabel: string
   typeId: TypeId | 'course'
   group: string
-  // Issues that touch the whole course, not one learning object. They are always listed.
+  // Issues that touch the whole course, not one course element. They are always listed.
   courseWide?: boolean
   // Choices that make sense for this row, and their wording. All three when not set.
   options?: Choice[]
@@ -170,7 +170,7 @@ export function buildRows(scope: Scope, picked: Picked, comments: EducatorCommen
     .map((x) => x.r)
 }
 
-// Issues that affect the whole course and no single item (the items carry their own findings). Each one is a row with a choice, like a learning object.
+// Issues that affect the whole course and no single item (the items carry their own findings). Each one is a row with a choice, like a course element.
 const COURSE_ROWS: { id: string; title: string; rule: string; detail: string }[] = [
   { id: 'course:menu', title: 'Course menu: Search', rule: 'navigation', detail: 'Search is visible in the course menu. Your account asks to hide it.' },
   { id: 'course:menu-syllabus', title: 'Course menu: Syllabus', rule: 'navigation', detail: 'Syllabus is hidden in the course menu. Your account asks to show it, so students can find it.' },
@@ -197,7 +197,7 @@ export const choiceLabel = (row: ReviewRow, c: Choice) => row.labels?.[c] ?? CHO
 export const choiceOf = (row: ReviewRow, choices: Record<string, Choice>): Choice | undefined =>
   row.siblings?.some((id) => choices[id] === 'leave') ? 'leave' : choices[row.id] ?? (row.hasSuggestion ? undefined : 'bring')
 
-// The id of the learning object a row is about. Rows of one item share it.
+// The id of the course element a row is about. Rows of one item share it.
 export const itemIdOf = (row: ReviewRow) => row.itemId ?? row.id
 
 // ---- Modules that exist in both courses --------------------------------------------------------------

@@ -229,7 +229,7 @@ export default function QuickFlow({
       {/* The other cards wait until a course is chosen, because what they show depends on it. */}
       {course && (
         <>
-      <QuickCard number={2} title="Select content" description="Choose what you want to copy: the whole course, or only the learning objects you pick.">
+      <QuickCard number={2} title="Select content" description="Choose what you want to copy: the whole course, or only the course elements you pick.">
         <ContentStep bare noPreview scope={scope} setScope={setScope} picked={picked} setPicked={setPicked} mode={mode} setMode={setMode} />
       </QuickCard>
 

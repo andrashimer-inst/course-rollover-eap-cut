@@ -36,7 +36,7 @@ import { CHOICES, CHOICE_LABEL, NOTE_LABEL, RULE_LABEL, choiceLabel, choiceOf, h
 import type { Choice, DupeChoice, ReviewRow } from './reviewData'
 import { useAppThemeKey, useSurfaceTokens } from './appTheme'
 
-// Step 3 of the copy wizard: review every learning object that is copied. Each row says what the readiness check
+// Step 3 of the copy wizard: review every course element that is copied. Each row says what the readiness check
 // and the teaching team found, and lets the educator choose what to do with it: include it, leave it out, or add it
 // to the to-do list. Rows with nothing found are done from the start and are included. Picking something marks the row
 // done, and it can be changed at any time. Ticking rows opens bulk actions.
@@ -93,7 +93,7 @@ export default function LearningObjectReview({
     setSelectedRows(ids)
     if (ids.length === 0) setBulk('')
   }
-  // Learning objects inside a module, and those that are copied on their own. The course preview only shows modules,
+  // Course elements inside a module, and those that are copied on their own. The course preview only shows modules,
   // so the ones on their own are reviewed in a card of their own and do not change the preview.
   const inModule = new Set([...Object.values(MODULE_ENTRIES).flatMap((es) => es.map((e) => e.itemId)), ...MODULES.map((m) => m.id)])
   const shown = rows
@@ -124,7 +124,7 @@ export default function LearningObjectReview({
   const objectsLeft = left(rows.filter((r) => !r.courseWide && !inModule.has(itemIdOf(r))))
   const generalLeft = left(rows.filter((r) => r.courseWide))
 
-  // Items that will come over: every learning object that is not left out. The course-wide issues are not items.
+  // Items that will come over: every course element that is not left out. The course-wide issues are not items.
   const comeOver = rows.filter((r) => !r.courseWide && !r.extra && r.typeId !== 'modules' && choiceOf(r, choices) !== 'leave').length
 
   // A choice only applies to a row that offers it (course-wide rows have no "leave out").
@@ -668,21 +668,21 @@ export default function LearningObjectReview({
             ? bigCard('Modules', moduleRows, moduleCardList(filtered(moduleRows)))
             : <Text as="p">No items in modules to review.</Text>}
         </Tabs.Panel>
-        <Tabs.Panel id="tab-objects" renderTitle={`Learning objects (${objectsLeft})`} isSelected={tab === 1} padding={tabGap}>
+        <Tabs.Panel id="tab-objects" renderTitle={`Course elements (${objectsLeft})`} isSelected={tab === 1} padding={tabGap}>
           {/* This tab lists what you chose on the previous page that is copied without a module. */}
           {standaloneRows.length > 0 ? (
-            bigCard('Learning objects', standaloneRows, moduleCardList(filtered(standaloneRows)))
+            bigCard('Course elements', standaloneRows, moduleCardList(filtered(standaloneRows)))
           ) : (
             <div
               style={card ? { background: t.containerColor, borderRadius: t.radiusCardMd, boxShadow: t.shadowResting, padding: t.space.xxl } : undefined}
             >
               <div style={{ marginBottom: t.space.sm }}>
-                <Text weight="bold" size="large">Learning objects</Text>
+                <Text weight="bold" size="large">Course elements</Text>
               </div>
               <Text as="p" color="secondary">
                 {rows.some((r) => !r.courseWide && !inModule.has(itemIdOf(r)))
                   ? 'No items to review here.'
-                  : 'No learning objects are copied on their own. Select items outside modules on the previous page, like a quiz or a file, and they are reviewed here.'}
+                  : 'No course elements are copied on their own. Select items outside modules on the previous page, like a quiz or a file, and they are reviewed here.'}
               </Text>
             </div>
           )}

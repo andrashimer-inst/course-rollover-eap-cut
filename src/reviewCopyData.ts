@@ -10,7 +10,7 @@ import { FAILED_ITEMS } from './rolloverData'
 import type { EducatorComment, TodoItem } from './rolloverData'
 
 // Sample logic for the "Review and copy" step. Everything here is made up.
-// The readiness check goes through the criteria of the account and looks at what was decided in the learning object
+// The readiness check goes through the criteria of the account and looks at what was decided in the course element
 // review. The to-do list gathers what is left for the teacher to do by hand.
 
 // pass: nothing found. fixed: left out, or set in another step. later: on the to-do list. open: copied as it is.
@@ -83,7 +83,7 @@ export function buildTodo(args: {
   dates: FixDatesState
   comments: EducatorComment[]
   opening: Opening
-  // The learning objects that are copied. Date entries are only for those.
+  // The course elements that are copied. Date entries are only for those.
   included?: Included
   // The dates entries come once the dates step is reached. Before that the dates are not set yet.
   withDates?: boolean

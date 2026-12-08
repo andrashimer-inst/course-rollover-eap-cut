@@ -8,7 +8,7 @@ import type { Picked, Scope } from './contentHelpers'
 import { PREVIEW_NOTE } from './courseContentData'
 import { useSurfaceTokens } from './appTheme'
 
-// The course as it will look after the copy, in a window: the modules on one tab and the learning objects on the other.
+// The course as it will look after the copy, in a window: the modules on one tab and the course elements on the other.
 // Pages, assignments, quizzes and files open inside the same window, view only, with a back arrow. Step 3 and step 4 both use it.
 // `noteFor` puts a small pill on each item, like what was chosen for it in the review or how its date checks out.
 
@@ -69,7 +69,7 @@ export default function CoursePreviewModal({
             <Tabs.Panel id="preview-modules" renderTitle="Modules" isSelected={tab === 0} padding="general.spaceMd 0 0 0">
               <CoursePreview scope={source.scope} cards={cards} bare showFindings leftOut={leftOut} moduleIds={source.moduleIds} keepCurrent={source.keepCurrent} highlightNew hidden={source.hidden} noteFor={noteFor} metaFor={metaFor} onOpenItem={setItem} />
             </Tabs.Panel>
-            <Tabs.Panel id="preview-objects" renderTitle="Learning objects" isSelected={tab === 1} padding="general.spaceMd 0 0 0">
+            <Tabs.Panel id="preview-objects" renderTitle="Course elements" isSelected={tab === 1} padding="general.spaceMd 0 0 0">
               <ObjectsPreview cards={cards} bare showFindings leftOut={leftOut} scope={source.scope} picked={withPulledIn(source.picked)} keepCurrent={source.keepCurrent} noteFor={noteFor} onOpenItem={setItem} />
             </Tabs.Panel>
           </Tabs>

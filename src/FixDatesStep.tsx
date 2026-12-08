@@ -102,7 +102,7 @@ function DateBlock({ label, first = false, children }: { label?: string; first?:
 export default function FixDatesStep({
   included, preview, courseName, state, setState, todoCount, onToggleTodo, choiceNote,
 }: {
-  // The learning objects that are copied. The table lists the dates of these.
+  // The course elements that are copied. The table lists the dates of these.
   included: Included
   // What the course preview shows: the same course as in the review step.
   preview: PreviewSource

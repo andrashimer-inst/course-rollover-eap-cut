@@ -40,7 +40,7 @@ export default function TermDates({ state, onChange, courseName, included }: { s
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: t.space.lg }}>
       <Checkbox
-        label={`Use the term dates (${shortDate(TERM_START)} to ${shortDate(TERM_END)})`}
+        label={`Use the term dates from the SIS (${shortDate(TERM_START)} to ${shortDate(TERM_END)})`}
         checked={!own}
         onChange={(e) =>
           onChange(e.target.checked ? { dateSource: 'term', startText: isoOf(TERM_START), endText: undefined, endByHand: false } : { dateSource: 'own', endText })

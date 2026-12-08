@@ -45,7 +45,7 @@ import type { CopySummary, EducatorComment } from "./rolloverData";
 
 // The copy wizard. It opens when someone starts a copy, so the review happens before the copy
 // (discovery priority 1), not after it. Each step has a name that says what it covers:
-//   Learning object review  each item checked against the readiness criteria and the team's comments, with a choice per item
+//   Course element review  each item checked against the readiness criteria and the team's comments, with a choice per item
 //   Set dates        place the dates in the new term, with a preview and warnings (priority 7)
 //   Review and copy  readiness check, final preview and a to-do list. The copy starts here
 //   Summary          what was copied and what wasn't (priority 2)
@@ -62,7 +62,7 @@ const STEP_INFO: Record<StepId, { name: string; hint: string; lead: string }> =
     content: {
       name: "Select content",
       hint: "Whole course or selected items",
-      lead: "Choose whether you want to copy the whole course or only some of its learning objects. If you choose part of it, you also choose how the copy fits with what's already in your course.",
+      lead: "Choose whether you want to copy the whole course or only some of its course elements. If you choose part of it, you also choose how the copy fits with what's already in your course.",
     },
     review: {
       name: "Content check",
@@ -267,7 +267,7 @@ export default function RolloverWizard({
   const [when] = useState(() =>
     new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" }),
   );
-  // What the educator chose for each learning object, and which of two similar modules to keep.
+  // What the educator chose for each course element, and which of two similar modules to keep.
   const [choices, setChoices] = useState<Record<string, Choice>>(draft?.choices ?? {});
   const [dupes, setDupes] = useState<Record<string, DupeChoice>>(draft?.dupes ?? {});
   const rows = useMemo(
@@ -287,7 +287,7 @@ export default function RolloverWizard({
       ),
     );
   }, [quick, rows, quickToDo, skipUnused, course]);
-  // The learning objects that are copied: the ones chosen in step 2, without the ones left out in step 3. The dates step lists only these.
+  // The course elements that are copied: the ones chosen in step 2, without the ones left out in step 3. The dates step lists only these.
   const included = useMemo<Included>(() => {
     const eff = withPulledIn(picked);
     const left = new Set(rows.filter((r) => choiceOf(r, choices) === "leave").map(itemIdOf));
@@ -353,7 +353,7 @@ export default function RolloverWizard({
       when,
       opens,
       stats: {
-        // The learning objects that are copied. The course-wide fixes are not items of their own.
+        // The course elements that are copied. The course-wide fixes are not items of their own.
         created: rows.filter((r) => !r.courseWide && !r.extra && choiceOf(r, choices) !== "leave").length,
         relinked: 3,
         // Only counts when the user sent a help request in step 3.

@@ -110,7 +110,7 @@ export function previewItemOf(content?: string): { itemId?: string; title: strin
   const m = content?.match(/^(.*) \(([^)]+)\)(?:, in (.*))?$/)
   if (!m || !PREVIEW_KINDS.has(m[2])) return null
   const entry = Object.values(MODULE_ENTRIES).flat().find((e) => e.title === m[1])
-  // The learning object of the course with this name, so the preview can say what is wrong with it.
+  // The course element of the course with this name, so the preview can say what is wrong with it.
   const kind = m[2] === 'Settings' ? 'Course Settings' : m[2]
   const found = CONTENT_TYPES.flatMap((c) => (c.items.length ? c.items : [{ id: c.id, label: c.label }])).find((i) => i.label === m[1] || (kind === 'Syllabus' && i.id === 'syllabus'))
   return { itemId: found?.id, title: m[1], kind, meta: entry?.meta, where: m[3] ?? 'Not in a module', origin: ORIGIN.incoming }

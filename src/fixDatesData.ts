@@ -9,7 +9,7 @@ const d = (y: number, m: number, day: number) => new Date(y, m - 1, day)
 
 // `skew` is the number of days the item sits off its weekday in the new term, because it was set by hand or comes from
 // the college calendar. It is what makes two dates land on a closed day in each option (a weekend or spring break).
-// `itemId` is the learning object of the course the date belongs to, so a row only shows when that object is copied.
+// `itemId` is the course element of the course the date belongs to, so a row only shows when that object is copied.
 // A group discussion can have a different date for each group, so every group has a row of its own.
 export type DateItem = { id: string; itemId: string; title: string; kind: string; module: string; old: Date; skew?: number; time?: string; from?: Date; until?: Date; showOn?: Date; hideOn?: Date }
 
@@ -19,7 +19,7 @@ const WEEK2 = 'Week 2: Project proposal'
 const WEEK3 = 'Week 3: Reflection and review'
 const NONE = 'Not in a module'
 
-// The learning objects of the course that have a due or event date. `skew` puts a few of them on a weekend in the new term.
+// The course elements of the course that have a due or event date. `skew` puts a few of them on a weekend in the new term.
 export const DATE_ITEMS: DateItem[] = [
   // A page can have a to-do date, so pages are listed with the rest.
   { id: 'p1', itemId: 'pages:1', title: 'Course welcome', kind: 'Page', module: WELCOME, old: d(2026, 9, 1) },
@@ -59,7 +59,7 @@ export const NO_DATE_ITEMS: NoDateItem[] = CONTENT_TYPES.filter((c) => DATEABLE.
     .map((i) => ({ id: `n-${i.id}`, itemId: i.id, title: i.label, kind: KIND_OF[c.id] ?? c.label, module: moduleOfItem(i.id) })),
 )
 
-// Which learning objects are copied. A date row shows only for those. Without a filter, every row shows.
+// Which course elements are copied. A date row shows only for those. Without a filter, every row shows.
 export type Included = (itemId: string) => boolean
 export const all: Included = () => true
 // 'empty' keeps the item without a date, 'last' gives it the last day of the course, and a date (YYYY-MM-DD) is one picked by hand.

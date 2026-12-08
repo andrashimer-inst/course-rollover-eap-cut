@@ -44,7 +44,7 @@ export const keys = (type: ContentType) => (type.items.length ? type.items.map((
 export const countPicked = (type: ContentType, picked: Picked) => keys(type).filter((k) => picked[k]).length
 
 // The types that are copied, in list order.
-// A learning object that sits in a picked module is copied with it, so it counts as picked and can't be unticked.
+// A course element that sits in a picked module is copied with it, so it counts as picked and can't be unticked.
 // Returns the modules that pull each such item in, by item id.
 export const pulledInBy = (picked: Picked): Record<string, string[]> => {
   const by: Record<string, string[]> = {}

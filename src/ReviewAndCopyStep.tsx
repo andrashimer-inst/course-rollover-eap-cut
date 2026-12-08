@@ -35,7 +35,7 @@ export default function ReviewAndCopyStep({
   picked: Picked
   dupes: Record<string, DupeChoice>
   dates: FixDatesState
-  // The learning objects that are copied. Only their dates count.
+  // The course elements that are copied. Only their dates count.
   included: Included
   readyRan: boolean
   setReadyRan: (v: boolean) => void
@@ -123,7 +123,7 @@ export default function ReviewAndCopyStep({
               <Tabs.Panel id="final-modules" renderTitle="Modules" variant="secondary" isSelected={viewTab === 0} padding="general.spaceMd 0 0 0">
                 <CoursePreview scope={scope} bare showFindings leftOut={(id) => !included(id)} moduleIds={moduleIds} keepCurrent={merging} highlightNew hidden={hidden} noteFor={noteFor} metaFor={dateMetaFor(dates, included)} onOpenItem={setOpenItem} />
               </Tabs.Panel>
-              <Tabs.Panel id="final-objects" renderTitle="Learning objects" variant="secondary" isSelected={viewTab === 1} padding="general.spaceMd 0 0 0">
+              <Tabs.Panel id="final-objects" renderTitle="Course elements" variant="secondary" isSelected={viewTab === 1} padding="general.spaceMd 0 0 0">
                 <ObjectsPreview bare showFindings leftOut={(id) => !included(id)} scope={scope} picked={withPulledIn(picked)} keepCurrent={merging} noteFor={noteFor} onOpenItem={setOpenItem} />
               </Tabs.Panel>
             </Tabs>

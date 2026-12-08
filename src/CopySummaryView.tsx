@@ -77,7 +77,7 @@ export function SummaryView({
   const [ascending, setAscending] = useState(true)
   // The to-do list sent to the educator by message, in the same window as the help request in the content check.
   const [helpOpen, setHelpOpen] = useState(false)
-  // The learning object that was clicked in the to-do list. It opens in the preview window.
+  // The course element that was clicked in the to-do list. It opens in the preview window.
   // The link would open the item in a new tab of Canvas. That is not part of the prototype, so a message says so.
   const [toast, setToast] = useState(false)
   const showToast = () => {

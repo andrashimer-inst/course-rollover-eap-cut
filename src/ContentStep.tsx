@@ -35,7 +35,7 @@ import { THEMES, useAppThemeKey, useSurfaceTokens } from './appTheme'
 const MODULES = CONTENT_TYPES.find((c) => c.id === 'modules')!.items
 // The list to tick from: the single things (no list under them) first, then the rest, each part in alphabetical order.
 // One description for both views of the step 2 preview. It does not change with the choices.
-// Said on every Learning objects tab of the preview.
+// Said on every Course elements tab of the preview.
 const OBJECTS_NOTE = "These items aren't part of any module. They're copied on their own."
 const PREVIEW_DESCRIPTION = `The course as it will look after the copy. ${PREVIEW_NOTE}`
 
@@ -43,7 +43,7 @@ const PREVIEW_DESCRIPTION = `The course as it will look after the copy. ${PREVIE
 const SORTED_TYPES = [...CONTENT_TYPES].sort((a, b) => Number(b.id === 'modules') - Number(a.id === 'modules') || Number(a.items.length > 0) - Number(b.items.length > 0) || a.label.localeCompare(b.label))
 
 // Step 2 of the copy wizard: content to copy. Two cards to choose from: the whole course, or part of it.
-// "Part of it" opens a list of learning objects to tick. Whenever modules are copied, a preview shows how the course looks.
+// "Part of it" opens a list of course elements to tick. Whenever modules are copied, a preview shows how the course looks.
 
 // An item of the preview, as the window that opens when it is clicked shows it.
 // `noBody` is for items with no preview (quizzes and question banks): their window shows only what was found.
@@ -351,7 +351,7 @@ export default function ContentStep({
   const sectionGap = legacy ? t.space.xxl : t.space.xl
   // The item of the preview that was clicked. It opens in a window.
   const [openItem, setOpenItem] = useState<PreviewItem | null>(null)
-  // `chosen` is what was ticked. `picked` adds the learning objects that come with a ticked module.
+  // `chosen` is what was ticked. `picked` adds the course elements that come with a ticked module.
   const picked = withPulledIn(chosen)
   const pulled = pulledInBy(chosen)
   const [open, setOpen] = useState<Record<string, boolean>>({})
@@ -361,16 +361,16 @@ export default function ContentStep({
   const allKeys = CONTENT_TYPES.flatMap(keys)
   const allCount = allKeys.filter((k) => picked[k]).length
   const itemCount = allKeys.filter((k) => picked[k] && !k.startsWith('modules:')).length
-  // With the whole course, every learning object is copied.
+  // With the whole course, every course element is copied.
   const wholeCount = allKeys.filter((k) => !k.startsWith('modules:')).length
 
   const comingModules = scope === 'whole' ? MODULES : MODULES.filter((m) => picked[m.id])
   const keepCurrent = scope === 'part' && mode === 'merge'
-  // Two ways to look at the same copy, as secondary tabs inside the card: by module, or by learning object. The list under the card follows the tab.
+  // Two ways to look at the same copy, as secondary tabs inside the card: by module, or by course element. The list under the card follows the tab.
   const viewSelect = (
     <Tabs variant="secondary" onRequestTabChange={(_e, { index }) => setPreviewTab(index)}>
       <Tabs.Panel id="view-modules" renderTitle="Modules" variant="secondary" isSelected={previewTab === 0} padding="0">{null}</Tabs.Panel>
-      <Tabs.Panel id="view-objects" renderTitle="Learning objects" variant="secondary" isSelected={previewTab === 1} padding="0">{null}</Tabs.Panel>
+      <Tabs.Panel id="view-objects" renderTitle="Course elements" variant="secondary" isSelected={previewTab === 1} padding="0">{null}</Tabs.Panel>
     </Tabs>
   )
 
@@ -409,7 +409,7 @@ export default function ContentStep({
               title: 'The whole course',
               text: `You'll copy ${wholeCount} ${wholeCount === 1 ? 'item' : 'items'}.`,
             },
-            { value: 'part', title: 'Part of it', text: 'You choose which learning objects to copy.' },
+            { value: 'part', title: 'Part of it', text: 'You choose which course elements to copy.' },
           ]}
         />
         </>
@@ -481,7 +481,7 @@ export default function ContentStep({
             }}
           >
             <div style={{ marginBottom: t.space.md, display: 'flex', flexDirection: 'column', gap: t.space.xs }}>
-              <Text weight="bold" size={bare ? 'medium' : 'large'}>Choose the learning objects to copy</Text>
+              <Text weight="bold" size={bare ? 'medium' : 'large'}>Choose the course elements to copy</Text>
               {/* The same count as the first card in step 3: modules hold items, so they are not counted themselves. */}
               <Text as="div" color="secondary" aria-live="polite">{itemCount} {itemCount === 1 ? 'item' : 'items'} will be copied</Text>
             </div>
@@ -577,7 +577,7 @@ export default function ContentStep({
 
       {scope && !noPreview && (
         <div style={{ flex: '1 1 24rem', minWidth: 0 }}>
-          {/* Two ways to look at the same copy, chosen with the dropdown inside the card: by module, or by learning object. */}
+          {/* Two ways to look at the same copy, chosen with the dropdown inside the card: by module, or by course element. */}
           {previewTab === 0 ? (
             <CoursePreview scope={scope} moduleIds={comingModules.map((m) => m.id)} keepCurrent={keepCurrent} highlightNew hidden={hidden} description={PREVIEW_DESCRIPTION} headerExtra={viewSelect} onOpenItem={setOpenItem} />
           ) : (
@@ -596,7 +596,7 @@ const KIND_TYPE: Record<ModuleEntry['kind'], string> = { assignment: 'assignment
 
 // The colors of the origin of an item. "This copy" uses the InstUI inverse pair (background.inverse with text.inverse: dark slate with
 // white text in Light, light grey with near black text in Dark). On a module bar its pill swaps the two so it stands out. "Earlier copy" is
-// link blue with white text and "In course" is the light grey. The module bars and the pills of the learning objects use the same colors.
+// link blue with white text and "In course" is the light grey. The module bars and the pills of the course elements use the same colors.
 function useThisCopyColors() {
   const themeKey = useAppThemeKey()
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -630,7 +630,7 @@ function GroupsNote({ scope, hasGraded }: { scope?: Scope; hasGraded: boolean })
   if (scope !== 'whole' || !hasGraded) return null
   return <Text as="div" size="small" color="secondary">{GROUPS_NOTE_WHOLE}</Text>
 }
-// The same copy, listed by learning object instead of by module. Each type is a group. Every row says where it comes from.
+// The same copy, listed by course element instead of by module. Each type is a group. Every row says where it comes from.
 export function ObjectsPreview({ scope, picked, keepCurrent, description = '', headerExtra, bare = false, showFindings = false, leftOut, noteFor, onOpenItem, cards = true }: { cards?: boolean; scope: Scope; picked: Picked; keepCurrent: boolean; description?: string; headerExtra?: ReactNode; bare?: boolean; showFindings?: boolean; leftOut?: (itemId: string) => boolean; noteFor?: (itemId: string) => ReactNode; onOpenItem?: (item: PreviewItem) => void }) {
   const t = useSurfaceTokens()
   const legacy = useAppThemeKey() === 'legacy'
@@ -680,7 +680,7 @@ export function ObjectsPreview({ scope, picked, keepCurrent, description = '', h
       {!bare && heading}
       {/* Under the tabs: in a window and in step 5 the tabs are above this list, in step 2 they are part of the heading. */}
       <Text as="div" color="secondary">{OBJECTS_NOTE}</Text>
-      {groups.length === 0 && <Text as="p" color="secondary">No learning objects are selected yet.</Text>}
+      {groups.length === 0 && <Text as="p" color="secondary">No course elements are selected yet.</Text>}
       {groups.map(({ type, rows }) => (
         <div key={type.id} style={cards ? { background: t.containerColor, border: `${t.borderWidth} solid ${t.borderColor}`, borderRadius: t.radiusCardMd, boxShadow: legacy ? undefined : t.shadowResting, padding: t.space.lg, display: 'flex', flexDirection: 'column', gap: t.space.md } : { border: `${t.borderWidth} solid ${t.borderColor}`, borderRadius: legacy ? undefined : t.radiusMd, overflow: 'hidden' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: t.space.sm, padding: cards ? 0 : t.space.md, background: cards || legacy ? 'transparent' : t.pageColor, color: t.textColor }}>

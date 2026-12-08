@@ -1,6 +1,6 @@
 // The readiness criteria of the account, as the admin sets them on the Edit Criteria screens. Everything here is made up.
 // There are five areas: General, Navigation, Content, Activities and Compliance. Each criterion is one rule.
-// `level` says what a rule looks at: the whole course (one general item) or single learning objects (one row for each).
+// `level` says what a rule looks at: the whole course (one general item) or single course elements (one row for each).
 
 export type Dimension = 'General' | 'Navigation' | 'Content' | 'Activities' | 'Compliance' | 'Copy checks'
 
