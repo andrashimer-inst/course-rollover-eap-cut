@@ -6,10 +6,11 @@ import { THEMES, useAppThemeKey } from './appTheme'
 // same theme tokens (Light and Dark: tinted fill, regular text; Legacy: outline, bold text).
 //   size  xs 20px, sm 24px, md 28px, lg 32px tall
 //   color neutral (inactive), info (active, pending), warning (needs attention), success (complete), error (failed)
+// 'purple' uses the purple of the AI tokens, tinted like the others.
 // Keep the label to one or two words and pick the color by meaning (docs/components.md).
 
 type Size = 'xs' | 'sm' | 'md' | 'lg'
-type Color = 'neutral' | 'info' | 'warning' | 'success' | 'error' | 'ai'
+type Color = 'neutral' | 'info' | 'warning' | 'success' | 'error' | 'ai' | 'purple'
 
 // A token is a color, or { value, modify: { value } } for a color with transparency.
 function cssColor(token: unknown): string {
@@ -49,14 +50,15 @@ export default function StatusPill({
     md: { height: p.heightMedium, padX: p.paddingHorizontalMedium, font: p.textFontSizeMedium, gap: p.gapIconLabelMedium },
     lg: { height: p.heightLarge, padX: p.paddingHorizontalLarge, font: p.textFontSizeLarge, gap: p.gapIconLabelLarge },
   }[size]
-  const prefix = color === 'neutral' || color === 'ai' ? 'base' : color
+  const prefix = color === 'neutral' || color === 'ai' || color === 'purple' ? 'base' : color
   let text = cssColor(p[`${prefix}TextColor`])
   let border = cssColor(p[`${prefix}BorderColor`])
-  let background = cssColor(color === 'neutral' || color === 'ai' ? p.neutralBackgroundColor : p[`${color}BackgroundColor`])
+  let background = cssColor(color === 'neutral' || color === 'ai' || color === 'purple' ? p.neutralBackgroundColor : p[`${color}BackgroundColor`])
   // The Light error pill is a solid red block with white text, which looks out of place beside the tinted
   // warning, success and info pills. In Light it gets the same tinted look from the error tokens.
   // AI features get the purple of the AI colors (the pill has no AI color of its own).
-  if (color === 'ai') {
+  // 'purple' is the same tinted purple, for a label that needs a color of its own (for example "Earlier copy").
+  if (color === 'ai' || color === 'purple') {
     const purple = cssColor(semantic.color.background.aiTopGradient)
     text = cssColor(semantic.color.text.aiColor)
     border = key === 'legacy' ? purple : `color-mix(in srgb, ${purple} 40%, transparent)`

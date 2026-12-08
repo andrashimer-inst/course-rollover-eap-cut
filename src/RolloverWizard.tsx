@@ -21,7 +21,7 @@ import SelectCourseStep from "./SelectCourseStep";
 import FixDatesStep from "./FixDatesStep";
 import ReviewAndCopyStep from "./ReviewAndCopyStep";
 import { buildHistory } from "./copyHistory";
-import { INITIAL_OPENING, buildTodo, checkOf, dimensionsOf, failedTodo, openingLabel, readiness } from "./reviewCopyData";
+import { INITIAL_OPENING, buildTodo, checkOf, dimensionsOf, openingLabel, readiness } from "./reviewCopyData";
 import type { Opening } from "./reviewCopyData";
 import { DATE_ITEMS, INITIAL_DATES, dateCounts } from "./fixDatesData";
 import type { Included } from "./fixDatesData";
@@ -29,7 +29,7 @@ import type { FixDatesState } from "./fixDatesData";
 import LearningObjectReview from "./LearningObjectReview";
 import { buildRows, setCutMode, choiceLabel, choiceOf, hiddenModules, itemIdOf } from "./reviewData";
 import StatusPill from "./StatusPill";
-import { FlowSwitch, useFlow } from "./flow";
+import { useFlow } from "./flow";
 import QuickFlow from "./QuickFlow";
 import { CONTENT_TYPES } from "./courseContentData";
 import type { Choice, DupeChoice } from "./reviewData";
@@ -65,9 +65,9 @@ const STEP_INFO: Record<StepId, { name: string; hint: string; lead: string }> =
       lead: "Choose whether you want to copy the whole course or only some of its learning objects. If you choose part of it, you also choose how the copy fits with what's already in your course.",
     },
     review: {
-      name: "Learning object review",
+      name: "Content check",
       hint: "Check each item",
-      lead: "We checked your course and listed what we found. For each finding, you can include the item in the copy, include it and add it to your to-do list to fix later, or leave it out of the copy.",
+      lead: "We checked your course and listed what we found. For each item that needs attention, you can include it in the copy, include it and add it to your to-do list to fix later, or leave it out of the copy.",
     },
     dates: {
       name: "Set dates",
@@ -373,24 +373,8 @@ export default function RolloverWizard({
           reason: "you chose to leave it out of the copy",
           kind: "left-out" as const,
         })),
-        {
-          item: "Student submissions and grades",
-          reason: "Canvas never copies these.",
-          kind: "canvas" as const,
-        },
-        {
-          item: "Enrollments and groups",
-          reason: "Add people to the new course.",
-          kind: "canvas" as const,
-        },
-        {
-          item: "Feature options",
-          reason: "Turn them on again in Settings.",
-          kind: "canvas" as const,
-        },
       ],
       todo: [
-        ...FAILED_ITEMS.map(failedTodo),
         // The list is gathered from the choices made in the steps before.
         ...buildTodo({ rows, choices, dates, comments, opening, included }),
       ],
@@ -584,8 +568,6 @@ export default function RolloverWizard({
       course={{ ...courseNav, onSelect: (label) => leave(() => courseNav.onSelect?.(label)) }}
       onNavigate={(label) => leave(() => onNavigate?.(label))}
       onOpenCourse={() => leave()}
-      headerActions={<FlowSwitch />}
-      barActions={<FlowSwitch />}
       // The page buttons sit in the wrapper's actions row, under the page title.
       actions={
         !quick && !loadingContent && !copying ? (

@@ -314,7 +314,7 @@ export default function LearningObjectReview({
       <div style={{ display: 'flex', flexDirection: 'column', gap: t.space.sm }}>
         <Text weight="bold" size="large">{title}</Text>
         <Text as="div" color="secondary">
-          {left(list) > 0 ? `${left(list)} ${left(list) === 1 ? 'finding' : 'findings'} left to review` : 'All findings reviewed'}
+          {left(list) > 0 ? `${left(list)} ${left(list) === 1 ? 'still needs' : 'still need'} attention` : 'All reviewed'}
         </Text>
       </div>
       {body}
@@ -375,7 +375,7 @@ export default function LearningObjectReview({
                 <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: t.space.xs }}>
                   <Heading level="h4" as="h3">{g}</Heading>
                   <Text size="small" color="secondary">
-                    {`${coming} of ${all.length} items will be copied`}{todo > 0 ? ` · ${todo} ${todo === 1 ? 'finding' : 'findings'} left to review` : ''}
+                    {`${coming} of ${all.length} items will be copied`}{todo > 0 ? ` · ${todo} ${todo === 1 ? 'still needs' : 'still need'} attention` : ''}
                   </Text>
                 </span>
                 <span aria-hidden="true" style={{ display: 'inline-flex' }}>{open ? <IconArrowOpenUpSolid /> : <IconArrowOpenDownSolid />}</span>
@@ -435,7 +435,7 @@ export default function LearningObjectReview({
                 <Text weight="bold" size="large">{title}</Text>
                 {/* How many findings of this card still have no action. */}
                 <Text as="div" color="secondary">
-                  {left(subset) > 0 ? `${left(subset)} ${left(subset) === 1 ? 'finding' : 'findings'} left to review` : 'All findings reviewed'}
+                  {left(subset) > 0 ? `${left(subset)} ${left(subset) === 1 ? 'still needs' : 'still need'} attention` : 'All reviewed'}
                 </Text>
               </div>
             ) : (
@@ -470,7 +470,7 @@ export default function LearningObjectReview({
                 />
               </Table.ColHeader>
               <Table.ColHeader themeOverride={noFill} id="item">Item</Table.ColHeader>
-              <Table.ColHeader themeOverride={noFill} id="suggestion">Finding</Table.ColHeader>
+              <Table.ColHeader themeOverride={noFill} id="suggestion">Needs attention</Table.ColHeader>
               <Table.ColHeader themeOverride={noFill} id="choice">Action</Table.ColHeader>
             </Table.Row>
           </Table.Head>
@@ -563,12 +563,12 @@ export default function LearningObjectReview({
           {shownKinds(list).length > 0 && <style>{`[id$="filter-rule-${shownKinds(list)[0][0]}"] { border-top: ${t.borderWidth} solid ${t.strokeBase}; }`}</style>}
           <SimpleSelect
             key={`findings-${filter}-${countOf(list, filter)}`}
-            renderLabel={<Text weight="bold">Findings</Text>}
+            renderLabel={<Text weight="bold">Needs attention</Text>}
             value={filter}
             onChange={(_e, { value }) => { setFilter(String(value)); setSelected([]) }}
           >
             <SimpleSelect.Option id="filter-all" value="all">{`All items (${countOf(list, 'all')})`}</SimpleSelect.Option>
-            <SimpleSelect.Option id="filter-found" value="found">{`All findings (${countOf(list, 'found')})`}</SimpleSelect.Option>
+            <SimpleSelect.Option id="filter-found" value="found">{`Needs attention (${countOf(list, 'found')})`}</SimpleSelect.Option>
             <SimpleSelect.Option id="filter-none" value="none">{`Nothing found (${countOf(list, 'none')})`}</SimpleSelect.Option>
             {/* The specific kinds of finding. A line above the first one sets them apart (see the style above). */}
             {shownKinds(list).map(([id, label]) => (
@@ -626,7 +626,7 @@ export default function LearningObjectReview({
       <div aria-live="polite" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(9rem, 1fr))', gap: t.space.md }}>
         {([
           [comeOver, 'Items that will be copied'],
-          [rows.filter((r) => !done(r)).length, 'Findings to review'],
+          [rows.filter((r) => !done(r)).length, 'Need attention'],
           [rows.filter((r) => !r.courseWide && !r.extra && r.typeId !== 'modules' && choiceOf(r, choices) === 'leave').length, 'Items left out'],
         ] as const).map(([value, label]) => (
           <div

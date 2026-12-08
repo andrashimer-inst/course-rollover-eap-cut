@@ -56,7 +56,7 @@ export const metOf = (c: AdminCourse, set: CriteriaSet) => {
 const nameOf = (n: string) => (n === 'You' ? EDUCATORS[0] : n)
 
 // The five steps of the copy wizard.
-const STEPS = ['Select course', 'Select content', 'Learning object review', 'Set dates', 'Review and copy']
+const STEPS = ['Select course', 'Select content', 'Content check', 'Set dates', 'Review and copy']
 const HELP = ['a broken link in Week 1', 'a Publisher e-book licence', 'dates that land on a non-working day', 'a missing quiz tool']
 // A fixed pattern, so the page looks the same every time it opens.
 const PATTERN: SetupState[] = ['Needs help', 'Stuck', 'Ready', 'In progress', 'Stuck', 'Ready', 'In progress', 'Stuck', 'Ready', 'Needs help', 'In progress', 'In progress', 'Ready', 'Stuck', 'Stuck', 'Ready']

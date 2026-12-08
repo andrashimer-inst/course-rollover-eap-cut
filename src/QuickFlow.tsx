@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Button, Checkbox, DateInput, Heading, IconArrowOpenDownLine, IconArrowOpenUpLine, IconButton, IconInfoLine, IconSearchLine, ListOrderedInstUIIcon, Metric, RadioInput, ScreenReaderContent, Spinner, Text, TextInput, Tooltip } from '@instructure/ui/v11_7'
+import TeacherNames, { emailOf } from './TeacherNames'
+import WorkingDays from './WorkingDays'
+import TermDates from './TermDates'
+import { Button, Checkbox, Heading, IconArrowOpenDownLine, IconArrowOpenUpLine, IconButton, IconInfoLine, IconSearchLine, ListOrderedInstUIIcon, Metric, RadioInput, ScreenReaderContent, Spinner, Text, TextInput, Tooltip } from '@instructure/ui/v11_7'
 import type { ReactNode } from 'react'
 import { SOURCE_COURSES } from './courseListData'
 import StatusPill from './StatusPill'
 import Pager from './Pager'
 import ContentStep from './ContentStep'
 import ChoiceCards from './ChoiceCards'
-import { DATE_ITEMS, FALL_END, FALL_START, lastDayOf, parseStart, rowInfo, startFor } from './fixDatesData'
+import { DATE_ITEMS, rowInfo } from './fixDatesData'
 import type { DateMode, FixDatesState, Included } from './fixDatesData'
 import { RULE_LABEL, itemIdOf } from './reviewData'
 import type { ReviewRow } from './reviewData'
@@ -68,7 +71,7 @@ function CourseCards({ selected, onSelect }: { selected: string; onSelect: (name
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
     return SOURCE_COURSES.filter((c) =>
-      q ? `${c.name} ${c.code} ${c.sisId} ${c.teachers.join(' ')}`.toLowerCase().includes(q) : isBiology(c.code),
+      q ? `${c.name} ${c.code} ${c.sisId} ${c.teachers.join(' ')} ${c.teachers.map(emailOf).join(' ')}`.toLowerCase().includes(q) : isBiology(c.code),
     )
   }, [query])
   const PAGE_SIZE = 5
@@ -79,7 +82,7 @@ function CourseCards({ selected, onSelect }: { selected: string; onSelect: (name
     <div style={{ display: 'flex', flexDirection: 'column', gap: t.space.lg }}>
       <TextInput
         renderLabel={<Text weight="bold">Search courses</Text>}
-        placeholder="Course name, code, SIS ID or teacher"
+        placeholder="Course name, code, SIS ID, teacher or email"
         renderBeforeInput={<IconSearchLine />}
         value={query}
         onChange={(_e, value) => { setQuery(value); setPage(1) }}
@@ -119,7 +122,7 @@ function CourseCards({ selected, onSelect }: { selected: string; onSelect: (name
                   <Text as="div" size="small" color="secondary">{[c.code, c.term, `SIS ID: ${c.sisId}`].join('  •  ')}</Text>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: t.space.sm, alignItems: 'center' }}>
                     <StatusPill size="xs" color="neutral">{c.subAccount}</StatusPill>
-                    <Text size="small" color="secondary">Taught by {c.teachers.join(', ')}</Text>
+                    <Text size="small" color="secondary">Taught by <TeacherNames names={c.teachers} /></Text>
                   </div>
                 </div>
               </div>
@@ -183,22 +186,6 @@ export default function QuickFlow({
     }
     setDates({ ...base, mode: 'calendar', fixAll, rows: next })
   }
-  // The first day of the new course. The last day moves with it, day by day, so the course keeps its length. A new first day puts the dates
-  // on other days, so the days that are not working days are worked out again.
-  const start = parseStart(dates.startText)
-  const endOfCourse = (() => {
-    if (!start) return null
-    const end = new Date(lastDayOf(dates))
-    end.setDate(end.getDate() + Math.round((start.getTime() - startFor(dates.mode, dates.startText).getTime()) / 86400000))
-    return end
-  })()
-  const longDate = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
-  const oldCourse = course || 'The old course'
-  const changeStart = (text: string) => {
-    const base: FixDatesState = { ...dates, startText: text, fixAll: '', rows: {} }
-    if (parseStart(text)) applyFix(dates.fixAll || 'after', base)
-    else setDates(base)
-  }
   const setMethod = (m: DateMode) => {
     if (m === 'calendar') applyFix(dates.fixAll || 'after')
     else setDates({ ...dates, mode: m, fixAll: '', rows: {} })
@@ -229,13 +216,13 @@ export default function QuickFlow({
   // The loader sits inside cards 3 and 4, which stay on the page, in place of what they show.
   const loader = (
     <div role="status" style={{ display: 'flex', alignItems: 'center', gap: t.space.md, minHeight: '3rem' }}>
-      <Spinner renderTitle="Working out the findings and the dates" size="x-small" />
-      <Text color="secondary">Working out the findings and the dates…</Text>
+      <Spinner renderTitle="Checking the content and the dates" size="x-small" />
+      <Text color="secondary">Checking the content and the dates…</Text>
     </div>
   )
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: card ? t.space.xl : `calc(${t.space.xxl} + ${t.space.lg})` }}>
-      <QuickCard number={1} title="Choose the course" description="Choose the course you want to copy content from. You can pick one course. Search by name, code, SIS ID or teacher to find it.">
+      <QuickCard number={1} title="Choose the course" description="Choose the course you want to copy content from. You can pick one course. Search by name, code, SIS ID, teacher or email to find it.">
         <CourseCards selected={course} onSelect={onSelectCourse} />
       </QuickCard>
 
@@ -248,11 +235,11 @@ export default function QuickFlow({
 
       {!nothingChosen && (
         <>
-      <QuickCard number={3} title="Content check" action={<Button renderIcon={<ListOrderedInstUIIcon />} onClick={onSwitchToSteps}>Switch to step by step</Button>} description="We checked the content you're copying for unused items, broken and missing links, and accessibility issues. The numbers show how many items have each kind of finding, so you know what might need your attention after the copy.">
+      <QuickCard number={3} title="Content check" action={<Button renderIcon={<ListOrderedInstUIIcon />} onClick={onSwitchToSteps}>Switch to step by step</Button>} description="We checked the content you're copying for unused items, broken and missing links, and accessibility issues. The numbers show how many items need attention for each kind of issue, so you know what to look at after the copy.">
         {busy ? loader : (
           <>
         {found.length === 0 ? (
-          <Text as="div">Nothing needs fixing.</Text>
+          <Text as="div">Nothing needs attention.</Text>
         ) : (
           // Two cards on the same level: all the items that are copied, and the ones that need fixing. What needs fixing is made of the
           // kinds of finding, which stay folded away in the second card until you ask for them.
@@ -261,7 +248,7 @@ export default function QuickFlow({
               <Metric textAlign="start" renderLabel={<Text size="medium">Items that will be copied</Text>} renderValue={String(copyCount)} />
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: t.space.md, borderRadius: t.radiusCardMd, padding: t.space.lg, ...(card ? { background: t.pageColor } : { border: `${t.borderWidth} solid ${t.borderColor}` }) }}>
-              <Metric textAlign="start" renderLabel={<Text size="medium">Need fixing</Text>} renderValue={String(items)} />
+              <Metric textAlign="start" renderLabel={<Text size="medium">Need attention</Text>} renderValue={String(items)} />
               {/* A secondary button opens and closes the list of findings. */}
               <div>
                 <Button
@@ -271,7 +258,7 @@ export default function QuickFlow({
                   renderIcon={showKinds ? <IconArrowOpenUpLine /> : <IconArrowOpenDownLine />}
                   onClick={() => setShowKinds(!showKinds)}
                 >
-                  {showKinds ? 'Hide what needs fixing' : 'See what needs fixing'}
+                  {showKinds ? 'Hide what needs attention' : 'See what needs attention'}
                 </Button>
               </div>
               {showKinds && (
@@ -296,12 +283,12 @@ export default function QuickFlow({
         )}
         <ChoiceCards
           name="quick-findings"
-          legend="What do you want to do about these findings?"
+          legend="What do you want to do about the items that need attention?"
           value={toDo ? 'todo' : 'all'}
           onChange={(v) => setToDo(v === 'todo')}
           choices={[
-            { value: 'all', title: 'Copy everything as it is', text: "You'll copy every item you chose, including the ones with findings. Nothing goes on your to-do list." },
-            { value: 'todo', title: 'Copy everything and add the findings to my to-do list', text: "You'll copy every item you chose, and each finding goes on your to-do list so you can fix it after the copy." },
+            { value: 'all', title: 'Copy everything as it is', text: "You'll copy every item you chose, including the ones that need attention. Nothing goes on your to-do list." },
+            { value: 'todo', title: 'Copy everything and add what needs attention to my to-do list', text: "You'll copy every item you chose, and each item that needs attention goes on your to-do list so you can fix it after the copy." },
           ]}
         />
         {/* The last option: leave out what nobody used. Only when there is something unused. */}
@@ -319,7 +306,13 @@ export default function QuickFlow({
         )}
       </QuickCard>
 
-      <QuickCard number={4} title="Dates" description="Choose how the dates of your items move into the new term.">
+      <QuickCard
+        number={4}
+        title="Dates"
+        description="Choose how the dates of your items move into the new term."
+        // The working days decide which dates are on a non-working day, so the button is on the Dates card. Only the move option uses it.
+        action={dates.mode === 'calendar' ? <WorkingDays days={dates.workingDays} onApply={(days) => applyFix(dates.fixAll || 'after', { ...dates, workingDays: days, fixAll: '', rows: {} })} /> : undefined}
+      >
         {busy ? loader : (
           <>
         <ChoiceCards
@@ -331,31 +324,10 @@ export default function QuickFlow({
             {
               value: 'calendar',
               title: 'Move dates to the new term',
-              text: 'Each item keeps its week of the term and its weekday. A date that lands on a non-working day moves to the next working day. You can change any date yourself afterwards.',
+              text: 'Each item keeps its week of the term and its weekday, so the time between dates stays the same. A date that lands on a non-working day moves to the next working day. You can change any date yourself afterwards.',
               // The first and last day of the new course, like the dates step.
               extra: (
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: t.space.xl }}>
-                  <div style={{ width: '21rem', maxWidth: '100%', flex: '0 0 auto' }}>
-                    <DateInput
-                      screenReaderLabels={{ calendarIcon: 'Open calendar', prevMonthButton: 'Previous month', nextMonthButton: 'Next month', datePickerDialog: 'Date picker', selectedLabel: 'Selected' }}
-                      placeholder="Select a date"
-                      invalidDateErrorMessage="Enter a valid date"
-                      width="100%"
-                      renderLabel={<Text weight="bold">First day of the course</Text>}
-                      value={dates.startText}
-                      onChange={(_e, v) => changeStart(v)}
-                      messages={start ? [{ type: 'hint', text: `${oldCourse} started on ${longDate(FALL_START)}` }] : [{ type: 'newError', text: 'Enter a valid date' }]}
-                    />
-                  </div>
-                  <div style={{ width: '21rem', maxWidth: '100%', flex: '0 0 auto' }}>
-                    <TextInput
-                      renderLabel={<Text weight="bold">Last day of the course</Text>}
-                      interaction={card ? 'readonly' : 'disabled'}
-                      value={endOfCourse ? longDate(endOfCourse) : 'Enter a first day'}
-                      messages={[{ type: 'hint', text: `${oldCourse} ended on ${longDate(FALL_END)}` }]}
-                    />
-                  </div>
-                </div>
+                <TermDates state={dates} courseName={course} included={included} onChange={(patch) => applyFix(dates.fixAll || 'after', { ...dates, ...patch, fixAll: '', rows: {} })} />
               ),
             },
             { value: 'keep', title: 'Keep the dates as they are', text: 'Your items keep the dates from the old course. You can change them in the new course later.' },

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import TeacherNames, { emailOf } from './TeacherNames'
 import { IconSearchLine, Pagination, RadioInput, ScreenReaderContent, SimpleSelect, Text, TextInput } from '@instructure/ui/v11_7'
 import StatusPill from './StatusPill'
 import { SOURCE_COURSES, SUB_ACCOUNTS, TERMS } from './courseListData'
@@ -46,7 +47,7 @@ export default function SelectCourseStep({ selected, onSelect, bare = false }: {
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
     return SOURCE_COURSES.filter((c) => {
-      if (q && !`${c.name} ${c.code} ${c.teachers.join(' ')}`.toLowerCase().includes(q)) return false
+      if (q && !`${c.name} ${c.code} ${c.sisId} ${c.teachers.join(' ')} ${c.teachers.map(emailOf).join(' ')}`.toLowerCase().includes(q)) return false
       if (subAccount !== ANY && c.subAccount !== subAccount) return false
       if (taught === DESIGNER ? c.designers.length === 0 : taught !== ANY && !c.teachers.includes(taught)) return false
       if (status !== ANY && c.published !== (status === 'published')) return false
@@ -90,7 +91,7 @@ export default function SelectCourseStep({ selected, onSelect, bare = false }: {
         <div style={{ minWidth: 0 }}>
           <TextInput
             renderLabel={<Text weight="bold">Search courses</Text>}
-            placeholder="Course name, code or teacher"
+            placeholder="Course name, code, SIS ID, teacher or email"
             renderBeforeInput={<IconSearchLine />}
             value={query}
             onChange={(_e, value) => { setQuery(value); setPage(1) }}
@@ -160,7 +161,7 @@ export default function SelectCourseStep({ selected, onSelect, bare = false }: {
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: t.space.sm, alignItems: 'center' }}>
                       <StatusPill size="xs" color="neutral">{c.subAccount}</StatusPill>
                       <StatusPill size="xs" color={c.published ? 'success' : 'neutral'}>{c.published ? 'Published' : 'Unpublished'}</StatusPill>
-                      <Text size="small" color="secondary">Taught by {c.teachers.join(', ')}{c.designers.length > 0 && ' • Instructional Designer'}</Text>
+                      <Text size="small" color="secondary">Taught by <TeacherNames names={c.teachers} />{c.designers.length > 0 && ' • Instructional Designer'}</Text>
                     </div>
                   </div>
                 </div>

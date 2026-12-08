@@ -6,6 +6,7 @@ import type { Choice, ReviewRow } from './reviewData'
 import { DATE_ITEMS, NO_DATE_ITEMS, all, rowInfo, fmtShort } from './fixDatesData'
 import type { Included } from './fixDatesData'
 import type { FixDatesState } from './fixDatesData'
+import { FAILED_ITEMS } from './rolloverData'
 import type { EducatorComment, TodoItem } from './rolloverData'
 
 // Sample logic for the "Review and copy" step. Everything here is made up.
@@ -111,6 +112,15 @@ export function buildTodo(args: {
     todo.push({ group: 'Do it yourself', title: c.text, detail: `${c.item} (${c.area})`, content: `${c.item} (${c.area})`, tag: c.area, tone: 'info' })
   }
 
+  // A rubric the copy could not share with the new course. It only matters when the educator brings rubrics over, so the entry
+  // is there when at least one rubric is copied. It also stays on the Not copied list.
+  const bringsRubrics = rows.some((r) => r.typeId === 'rubrics' && choiceOf(r, choices) !== 'leave' && included(itemIdOf(r)))
+  if (bringsRubrics) {
+    for (const f of FAILED_ITEMS.filter((x) => x.type === 'Rubrics')) {
+      todo.push({ group: 'Do it yourself', tag: 'Rubric', tone: 'warning', title: `Share ${f.item} with this course`, detail: `${f.reason} ${f.fix} Then attach it to its assignments.`, content: `${f.item} (Rubric)` })
+    }
+  }
+
   if (!withDates) {
     // Nothing yet: the dates are set in step 4.
   } else if (dates.mode === 'clear') {
@@ -144,8 +154,6 @@ export function buildTodo(args: {
   }
   todo.push(
     { group: 'Check after the copy', tag: 'Check', tone: 'neutral', title: 'Quiz settings, gradebook and publish state', detail: 'Copying does not publish anything. Your criteria ask for quizzes and a Canvas Gradebook in use, so check them before students arrive.' },
-    { group: 'Check after the copy', tag: 'Check', tone: 'neutral', title: 'Enrollments and groups', detail: 'Canvas never copies people. Add them to the new course.' },
-    { group: 'Check after the copy', tag: 'Check', tone: 'neutral', title: 'Feature options', detail: 'Turn them on again in Settings.' },
   )
   // Dates set for groups or sections only reach the learners who are in them. Last on the list, because people come last.
   const perGroup = dated.filter((i) => i.kind.includes(' · ') || dated.some((o) => o.id !== i.id && o.itemId === i.itemId))

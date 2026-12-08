@@ -6,7 +6,6 @@ import {
   ChartColumnInstUIIcon, TrendingUpInstUIIcon, LinkInstUIIcon, BookCopyInstUIIcon,
 } from '@instructure/ui/v11_7'
 import DesktopWrapper from './DesktopWrapper'
-import { FlowSwitch } from './flow'
 import { useAppThemeKey, useSurfaceTokens } from './appTheme'
 
 // The admin's Dashboard: what the Dashboard item of the global nav opens. Task cards (find courses, find people, shortcuts, a global
@@ -148,8 +147,6 @@ export default function AdminDashboard({ onNavigate, onOpenCourse, onOpenImport 
       activeNav="Dashboard"
       onNavigate={onNavigate}
       onOpenCourse={onOpenCourse}
-      headerActions={<FlowSwitch />}
-      barActions={<FlowSwitch />}
       description="Find what you need and jump right in."
       actions={
         <>

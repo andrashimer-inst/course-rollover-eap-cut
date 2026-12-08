@@ -34,7 +34,6 @@ import { PREVIOUS_IMPORTS, UNDO_BLOCKED, UNDO_EXPIRED, newImport } from './sampl
 import type { ImportRow } from './sampleImports'
 import { commentsForCopy } from './notebookData'
 import type { Note } from './notebookData'
-import { FlowSwitch } from './flow'
 
 // Course Rollover: "Import Content" page, built on the template. Figma decides the design, the package
 // decides what exists, new-theme (v2) components only, spacing from docs/spacing.md.
@@ -176,8 +175,6 @@ export default function CourseRollover({
         activeNav="Courses"
         course={COURSE}
         onNavigate={onNavigate}
-        headerActions={<FlowSwitch />}
-        barActions={<FlowSwitch />}
         // The two actions sit under the page title, like the buttons of the wizard steps.
         actions={
           s ? (
@@ -234,8 +231,6 @@ export default function CourseRollover({
       // column beside the content (Legacy).
       course={COURSE}
       onNavigate={onNavigate}
-      headerActions={<FlowSwitch />}
-      barActions={<FlowSwitch />}
       description={DESCRIPTION}
       fullWidth
     >
@@ -355,7 +350,7 @@ export default function CourseRollover({
           <div role="radiogroup" aria-label="How do you want to copy your content?" style={{ display: 'flex', flexDirection: 'column', gap: t.space.md }}>
             {([
               { value: 'quick', icon: <RocketInstUIIcon />, title: 'Quick flow', text: 'Everything on one page, in four short steps: choose the course, choose what to copy, decide what to do with what we found, and choose how the dates move. Best when you want to copy fast.' },
-              { value: 'steps', icon: <ListOrderedInstUIIcon />, title: 'Step by step', text: 'Five steps with a review of every item. You check each finding, set the dates yourself and see a preview of your course before you copy. Best when you want to look at everything.' },
+              { value: 'steps', icon: <ListOrderedInstUIIcon />, title: 'Step by step', text: 'Five steps with a review of every item. You check each item that needs attention, set the dates yourself and see a preview of your course before you copy. Best when you want to look at everything.' },
             ] as const).map((o) => {
               const on = flowPick === o.value
               return (

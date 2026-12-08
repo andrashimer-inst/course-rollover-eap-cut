@@ -41,10 +41,12 @@ body {
 }
 
 /* Theme switcher: the Legacy, Light and Dark toggle labels render too thin at the default weight. */
-.theme-switcher input[name='theme'] + label {
+.theme-switcher input[name='theme'] + label,
+.theme-switcher input[name='flow'] + label {
   font-weight: 500;
 }
-.theme-switcher input[name='theme']:checked + label {
+.theme-switcher input[name='theme']:checked + label,
+.theme-switcher input[name='flow']:checked + label {
   background-color: var(--theme-selected);
 }
 

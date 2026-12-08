@@ -16,7 +16,7 @@ import { SUB_ACCOUNTS } from './courseListData'
 import { SummaryView } from './CopySummaryView'
 import { summaryOf } from './sampleImports'
 import { launchUrl } from './launch'
-import { FlowSwitch, useFlow } from './flow'
+import { useFlow } from './flow'
 import { useAppThemeKey, useSurfaceTokens } from './appTheme'
 
 // The admin's Course import page: what Dashboard opens. The entry point is not decided yet, so this is only the page.
@@ -128,8 +128,6 @@ export default function AdminCourseImport({ onNavigate, onOpenCourse }: { onNavi
         activeNav="Dashboard"
         onNavigate={onNavigate}
         onOpenCourse={onOpenCourse}
-        headerActions={<FlowSwitch />}
-        barActions={<FlowSwitch />}
         description={`${viewing.code} · SIS ID: ${viewing.sisId} · ${viewing.people}`}
         fullWidth
       >
@@ -152,8 +150,6 @@ export default function AdminCourseImport({ onNavigate, onOpenCourse }: { onNavi
         activeNav="Dashboard"
         onNavigate={onNavigate}
         onOpenCourse={onOpenCourse}
-        headerActions={<FlowSwitch />}
-        barActions={<FlowSwitch />}
         description="Set criteria for how your account defines a course that is considered ready"
         fullWidth
       >
@@ -402,8 +398,6 @@ export default function AdminCourseImport({ onNavigate, onOpenCourse }: { onNavi
       activeNav="Dashboard"
       onNavigate={onNavigate}
       onOpenCourse={onOpenCourse}
-      headerActions={<FlowSwitch />}
-      barActions={<FlowSwitch />}
       description="See how the courses of the new term are set up, and what was copied."
       fullWidth
     >

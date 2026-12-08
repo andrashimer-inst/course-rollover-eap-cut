@@ -12,6 +12,7 @@ import {
   View,
 } from '@instructure/ui/v11_7'
 import { THEMES } from './appTheme'
+import { useFlow } from './flow'
 import type { ThemeKey } from './appTheme'
 
 // The Theme overlay that sits on every design so all three themes can be checked. Drag the "Theme" title
@@ -33,6 +34,7 @@ export default function ThemeSwitcher({ themeKey, onChange, children }: Props) {
   const drag = useRef<{ dx: number; dy: number } | null>(null)
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null)
   const [collapsed, setCollapsed] = useState(false)
+  const { cut, toggle } = useFlow()
 
   const clamp = (left: number, top: number) => {
     const r = box.current?.getBoundingClientRect()
@@ -134,6 +136,21 @@ export default function ThemeSwitcher({ themeKey, onChange, children }: Props) {
                 <RadioInput key={key} value={key} label={key === 'legacy' ? 'Legacy' : key === 'light' ? 'Light' : 'Dark'} />
               ))}
             </RadioInputGroup>
+            </div>
+            {/* The two versions of the copy flow. Switching starts the prototype again. */}
+            <div style={{ marginTop: 12 }}>
+              <div style={{ marginBottom: 4 }}><Text size="small" color="secondary">Copy flow</Text></div>
+              <RadioInputGroup
+                name="flow"
+                description={<ScreenReaderContent>Copy flow. Switching starts the prototype again.</ScreenReaderContent>}
+                variant="toggle"
+                size="small"
+                value={cut ? 'cut' : 'full'}
+                onChange={(_e, value) => { if ((value === 'cut') !== cut) toggle() }}
+              >
+                <RadioInput value="cut" label="Cut" />
+                <RadioInput value="full" label="Full" />
+              </RadioInputGroup>
             </div>
             {children}
           </>

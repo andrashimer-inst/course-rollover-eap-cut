@@ -2,7 +2,7 @@ import { FAILED_ITEMS } from './rolloverData'
 import type { CopySummary, HistoryEvent } from './rolloverData'
 import { buildRows, choiceOf } from './reviewData'
 import type { Choice } from './reviewData'
-import { INITIAL_OPENING, buildTodo, checkOf, failedTodo, openingLabel } from './reviewCopyData'
+import { INITIAL_OPENING, buildTodo, checkOf, openingLabel } from './reviewCopyData'
 import { buildHistory } from './copyHistory'
 import { DATE_ITEMS, INITIAL_DATES } from './fixDatesData'
 
@@ -38,12 +38,8 @@ export function summaryOf(course: string, when: string, created: number, publish
     failed: FAILED_ITEMS.map(({ item, reason, fix }) => ({ item, reason, fix })),
     notCame: [
       ...left.map((r) => ({ item: r.title, reason: 'you chose to leave it out of the copy', kind: 'left-out' as const })),
-      { item: 'Student submissions and grades', reason: 'Canvas never copies these.', kind: 'canvas' as const },
-      { item: 'Enrollments and groups', reason: 'Add people to the new course.', kind: 'canvas' as const },
-      { item: 'Feature options', reason: 'Turn them on again in Settings.', kind: 'canvas' as const },
     ],
     todo: [
-      ...FAILED_ITEMS.map(failedTodo),
       ...buildTodo({ rows, choices, dates: INITIAL_DATES, comments: [], opening: INITIAL_OPENING }),
     ],
     history: buildHistory({ rows, choices, opens: published ? when : openingLabel(INITIAL_OPENING) }).map(stamp),

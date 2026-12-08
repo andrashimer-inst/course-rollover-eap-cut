@@ -1,6 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
-  DateInput,
   Button,
   CircleAlertInstUIIcon,
   CircleCheckInstUIIcon,
@@ -12,7 +11,6 @@ import {
   SimpleSelect,
   Table,
   Text,
-  TextInput,
   Tooltip,
 } from '@instructure/ui/v11_7'
 import DatePickerButton from './DatePickerButton'
@@ -22,10 +20,12 @@ import ChoiceCards from './ChoiceCards'
 import FigmaAlert from './FigmaAlert'
 import type { ReactNode } from 'react'
 import StatusPill from './StatusPill'
+import TermDates from './TermDates'
+import WorkingDays, { workingDaysLabel } from './WorkingDays'
 import Pager from './Pager'
 import { dateMetaFor, dateNoteFor } from './dateNote'
 import type { Included } from './fixDatesData'
-import { DATE_ITEMS, DEFAULT_TIME, FALL_END, FALL_START, NO_DATE_ITEMS, closedName, fmtShort, lastDayOf, localLabel, parseStart, rowInfo, startFor, timeOf, utcLabel, SUB_TIME } from './fixDatesData'
+import { DATE_ITEMS, DEFAULT_TIME, NO_DATE_ITEMS, closedName, fmtShort, lastDayOf, localLabel, rowInfo, timeOf, utcLabel, SUB_TIME } from './fixDatesData'
 import type { DateMode, FixDatesState, NoDateChoice, SubInfo } from './fixDatesData'
 import { useAppThemeKey, useSurfaceTokens } from './appTheme'
 
@@ -46,23 +46,11 @@ const reasonOf = (closed: string) => {
 const FIELD_WIDTH = '21rem'
 const PAGE_SIZE = 10
 
-const dateFieldProps = {
-  screenReaderLabels: {
-    calendarIcon: 'Open calendar',
-    prevMonthButton: 'Previous month',
-    nextMonthButton: 'Next month',
-    datePickerDialog: 'Date picker',
-    selectedLabel: 'Selected',
-  },
-  placeholder: 'Select a date',
-  invalidDateErrorMessage: 'Enter a valid date',
-}
-
 const MODES: { id: DateMode; title: string; body: string }[] = [
   {
     id: 'calendar',
     title: 'Move dates to the new term',
-    body: 'Each item keeps its week of the term and its weekday. You can change any date yourself afterwards.',
+    body: 'Each item keeps its week of the term and its weekday, so the time between dates stays the same. You can change any date yourself afterwards.',
   },
   {
     id: 'keep',
@@ -183,24 +171,37 @@ export default function FixDatesStep({
   const timeFor = (item: { id: string; time?: string }, byHand: boolean) => (byHand ? state.times?.[item.id] : undefined) ?? timeOf(item)
   // Every item that lands on a non-working day follows this choice. "None selected" takes the choice back. Dates changed
   // by hand are left alone.
+  // A success toast after a fix or a reset. It goes away by itself.
+  const [toast, setToast] = useState('')
+  useEffect(() => {
+    if (!toast) return
+    const id = window.setTimeout(() => setToast(''), 5000)
+    return () => window.clearTimeout(id)
+  }, [toast])
   const applyFixAll = (fixAll: '' | 'before' | 'after') => {
     const next = { ...state.rows }
+    // How many dates the menu moves or takes back, for the toast.
+    let changed = 0
     for (const r of infos) {
       if (!r.closed || next[r.item.id]?.choice === 'custom') continue
+      changed++
       if (fixAll === '') delete next[r.item.id]
       else next[r.item.id] = { choice: fixAll, custom: '' }
     }
     for (const sb of infos.flatMap((r) => r.subs)) {
       if (!sb.closed || next[sb.id]?.choice === 'custom') continue
+      changed++
       if (fixAll === '') delete next[sb.id]
       else next[sb.id] = { choice: fixAll, custom: '' }
     }
     setState({ ...state, fixAll, rows: next })
+    const dates = `${changed} ${changed === 1 ? 'date' : 'dates'}`
+    setToast(fixAll === '' ? `${dates} back on a non-working day. The fix is undone.` : `${dates} moved to the ${fixAll === 'before' ? 'previous' : 'next'} working day.`)
   }
   const setMode = (mode: DateMode) => setState({ ...state, mode, fixAll: '', rows: {} })
 
   // Fixes every item that is still on a non-working day in one go. It is a button that opens a menu of the ways to fix them, at the end of the
-  // row with the filter. Choosing the choice that is on again takes it back for every item it moved. The choice that is on has a mark.
+  // row with the filter. Choosing the choice that is on again, or "Reset to not fixed", takes it back for every item it moved. The choice that is on has a mark.
   const fixAll = infos.some((r) => r.closed || r.subs.some((x) => x.closed)) ? (
     <Menu
       placement="bottom end"
@@ -223,41 +224,21 @@ export default function FixDatesStep({
         <Menu.Item value="before"><span style={{ paddingInlineEnd: '2.5rem' }}>Move to the previous working day</span></Menu.Item>
         <Menu.Item value="after"><span style={{ paddingInlineEnd: '2.5rem' }}>Move to the next working day</span></Menu.Item>
       </Menu.Group>
+      {/* Takes back what the two choices above moved. Dates changed by hand stay as they are. */}
+      <Menu.Separator />
+      <Menu.Item disabled={state.fixAll === ''} onSelect={() => applyFixAll('')}><span style={{ paddingInlineEnd: '2.5rem' }}>Reset to not fixed</span></Menu.Item>
     </Menu>
   ) : null
 
-  // The first day of the course, in the card of the calendar placement.
-  const startField = (
-    <div style={{ width: FIELD_WIDTH, maxWidth: '100%', flex: '0 0 auto' }}>
-          <DateInput
-            {...dateFieldProps}
-            width="100%"
-            renderLabel={<Text weight="bold">First day of the course</Text>}
-            value={state.startText}
-            onChange={(_e, v) => setState({ ...state, startText: v, fixAll: '', rows: {} })}
-            // The first day of the old course sits under the field, so the new day can be compared with it.
-            messages={parseStart(state.startText) ? [{ type: 'hint', text: `${courseName || 'The old course'} started on ${FALL_START.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}` }] : [{ type: 'newError', text: 'Enter a valid date' }]}
-          />
-    </div>
-  )
-
-  // One card: a dropdown picks how the dates move, and what belongs to that choice shows under it.
-  // The last day moves with the first day, day by day: the course keeps its length, so a first day one day later gives a last day one day later.
-  const endOfCourse = (() => {
-    const start = parseStart(state.startText)
-    if (!start) return null
-    const end = new Date(lastDayOf(state))
-    end.setDate(end.getDate() + Math.round((start.getTime() - startFor(state.mode, state.startText).getTime()) / 86400000))
-    return end
-  })()
-  const endDate = (
-    <div style={{ width: FIELD_WIDTH, maxWidth: '100%', flex: '0 0 auto' }}>
-      <TextInput
-        renderLabel={<Text weight="bold">Last day of the course</Text>}
-        interaction={card ? 'readonly' : 'disabled'}
-        value={endOfCourse ? endOfCourse.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : 'Enter a first day'}
-        // The last day of the old course sits under the field, like the first day of the old course does under the first day.
-        messages={[{ type: 'hint', text: `${courseName || 'The old course'} ended on ${FALL_END.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}` }]}
+  // The working days of the new course. A new choice works out every check again, so the fixes made before are cleared.
+  const workingDaysButton = (
+    <div>
+      <WorkingDays
+        days={state.workingDays}
+        onApply={(days) => {
+          setState({ ...state, workingDays: days, fixAll: '', rows: {} })
+          setToast(`Working days are now ${workingDaysLabel(days)}. The checks are updated.`)
+        }}
       />
     </div>
   )
@@ -283,7 +264,7 @@ export default function FixDatesStep({
               All dates are cleared. Each item is listed on the course Settings page until you set a date.
             </FigmaAlert>
           ) : m.id === 'calendar' ? (
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: t.space.xl }}>{startField}{endDate}</div>
+            <TermDates state={state} courseName={courseName} included={included} onChange={(patch) => setState({ ...state, ...patch, fixAll: '', rows: {} })} />
           ) : undefined,
         }))}
       />
@@ -294,6 +275,14 @@ export default function FixDatesStep({
   const sectionGap = card ? t.space.xl : `calc(${t.space.xxl} + ${t.space.lg})`
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: sectionGap }}>
+      {/* A fix or a reset shows a success toast that disappears by itself after a few seconds. */}
+      <div role="status" aria-live="polite" style={{ position: 'fixed', top: t.space.lg, left: '50%', transform: 'translateX(-50%)', zIndex: 10000, width: 'min(32rem, calc(100% - 2rem))' }}>
+        {toast && (
+          <FigmaAlert variant="success" type="floating" dismissible onDismiss={() => setToast('')} closeLabel="Close the message">
+            {toast}
+          </FigmaAlert>
+        )}
+      </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: card ? t.space.lg : sectionGap }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: t.space.md }}>
           <Button renderIcon={<IconEyeLine />} onClick={() => setPreviewOpen(true)}>Course preview</Button>
@@ -353,7 +342,11 @@ export default function FixDatesStep({
                   <SimpleSelect.Option id="date-filter-nodue" value="nodue">{`No due date (${countFor('nodue')})`}</SimpleSelect.Option>
                 </SimpleSelect>
               </div>
-              {fixAll}
+              {/* The working days decide which dates are on a non-working day, so they sit next to the menu that fixes those dates. */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: t.space.md, justifyContent: 'flex-end' }}>
+                {workingDaysButton}
+                {fixAll}
+              </div>
             </div>
           )}
           <Table caption={() => 'Dates of the items that will be copied'} themeOverride={noFill}>

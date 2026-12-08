@@ -67,7 +67,12 @@ export type NoDateChoice = string
 // The last day of the course: the last Friday of the old term, placed in the new term like the other dates.
 // The last day of the old course, Fall 2026.
 export const FALL_END = d(2026, 12, 11)
-export const lastDayOf = (state: { mode: DateMode; startText: string }) => state.mode === 'keep' ? FALL_END : placed(FALL_END, startFor(state.mode, state.startText))
+// In the new term it is the last day of the course: the end of the term, or the day the educator picked.
+export const lastDayOf = (state: { mode: DateMode; startText: string; dateSource?: 'term' | 'own'; endText?: string }) => {
+  if (state.mode === 'keep') return FALL_END
+  if (state.dateSource === 'own' && state.endText && !endProblem(state.endText, state.startText)) return dayOf(state.endText) as Date
+  return TERM_END
+}
 
 // The time of day an item is due, in UTC. Most items are due at the end of the day.
 export const DEFAULT_TIME = '23:59'
@@ -85,6 +90,10 @@ export const timeOf = (item: { time?: string }) => item.time ?? DEFAULT_TIME
 export const FALL_START = d(2026, 8, 31)
 export const SPRING_START = d(2027, 1, 25)
 const SPRING_BREAK = { from: d(2027, 3, 15), to: d(2027, 3, 19) }
+// The new term, from the institution calendar. The course dates stay inside it.
+export const TERM_START = SPRING_START
+export const TERM_END = d(2027, 5, 14)
+export const isoOf = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 // Bank holidays of the new term.
 const CLOSED = [
   { date: d(2027, 2, 15), name: "Presidents' Day" },
@@ -103,8 +112,35 @@ export function parseStart(text: string): Date | null {
   return text.trim() === '' || Number.isNaN(parsed.getTime()) ? null : parsed
 }
 
+const longDay = (date: Date) => date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+// A typed day as the start of that day here. A date like 2027-05-14 is read as midnight UTC, which is another day in some time zones,
+// so the day is taken from the text itself.
+export function dayOf(text: string): Date | null {
+  const iso = text.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]))
+  const parsed = parseStart(text)
+  return parsed ? new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate()) : null
+}
+// What is wrong with a first day typed in, if anything. It cannot be before the term starts or after it ends.
+export function startProblem(text: string): string | null {
+  const day = dayOf(text)
+  if (!day) return 'Enter a valid date'
+  if (day < TERM_START) return `The first day cannot be before the term starts on ${longDay(TERM_START)}`
+  if (day > TERM_END) return `The first day cannot be after the term ends on ${longDay(TERM_END)}`
+  return null
+}
+// The same for a last day. It cannot be before the first day or after the term ends.
+export function endProblem(text: string, startText: string): string | null {
+  const day = dayOf(text)
+  if (!day) return 'Enter a valid date'
+  const start = startProblem(startText) ? TERM_START : (dayOf(startText) as Date)
+  if (day < start) return `The last day cannot be before the first day (${longDay(start)})`
+  if (day > TERM_END) return `The last day cannot be after the term ends on ${longDay(TERM_END)}`
+  return null
+}
+
 // The first day of the course sets where week 1 lands. It starts on the first day of the Spring 2027 term.
-export const startFor = (_mode: DateMode, startText: string) => mondayOf(parseStart(startText) ?? SPRING_START)
+export const startFor = (_mode: DateMode, startText: string) => mondayOf(startProblem(startText) ? SPRING_START : (parseStart(startText) as Date))
 
 // Where an item lands when each one keeps its week of the term and weekday. Later weeks move a week on.
 export function placed(old: Date, start: Date): Date {
@@ -112,13 +148,26 @@ export function placed(old: Date, start: Date): Date {
   return moved >= SPRING_BREAK.from ? addDays(moved, 7) : moved
 }
 
+// The days of the week the educator works on, 0 is Sunday. Monday to Friday until the educator picks others. It is set from the
+// state each time the dates are worked out (see rowInfo), so every check below uses the same days.
+export const DEFAULT_WORKING_DAYS = [1, 2, 3, 4, 5]
+export const WEEKDAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+let workingDays = DEFAULT_WORKING_DAYS
+export const setWorkingDays = (days?: number[]) => {
+  workingDays = days && days.length > 0 ? days : DEFAULT_WORKING_DAYS
+}
+// The holidays of the term and spring break, for the working days window.
+export const termClosures = () => [
+  ...CLOSED.map((c) => ({ label: c.name, when: fmtShort(c.date) })),
+  { label: 'Spring break', when: `${fmtShort(SPRING_BREAK.from)} to ${fmtShort(SPRING_BREAK.to)}` },
+]
+
 // The name of the closed day a date falls on, if any.
 export function closedName(date: Date): string | null {
   const hit = CLOSED.find((c) => sameDay(c.date, date))
   if (hit) return hit.name
-  // Saturdays and Sundays are not working days.
-  if (date.getDay() === 6) return 'a Saturday'
-  if (date.getDay() === 0) return 'a Sunday'
+  // A day of the week that is not a working day.
+  if (!workingDays.includes(date.getDay())) return `a ${WEEKDAY_NAMES[date.getDay()]}`
   return date >= SPRING_BREAK.from && date <= SPRING_BREAK.to ? 'Spring break' : null
 }
 
@@ -144,6 +193,14 @@ export type FixDatesState = {
   rows: Record<string, RowChoice>
   // What the items with no due date get. Missing means they stay empty.
   noDate: Record<string, NoDateChoice>
+  // Where the course dates come from: the dates of the term (the default), or days the educator picks inside the term.
+  dateSource?: 'term' | 'own'
+  // The last day of the course when the educator picks the dates. Missing means the end of the term.
+  endText?: string
+  // True once the educator typed the last day, so a new first day no longer moves it.
+  endByHand?: boolean
+  // The days of the week that count as working days (0 is Sunday). Missing means Monday to Friday.
+  workingDays?: number[]
   // The due time (HH:MM, UTC) the educator set by hand for an item. Without one, the item keeps its own time.
   times?: Record<string, string>
 }
@@ -174,6 +231,7 @@ export const SUB_LABEL: Record<SubKey, string> = { from: 'Available from', until
 export const SUB_TIME: Record<SubKey, string> = { from: '00:00', until: '23:59', showOn: '00:00', hideOn: '23:59' }
 
 function subInfo(item: DateItem, key: SubKey, state: FixDatesState): SubInfo | null {
+  setWorkingDays(state.workingDays)
   const old = item[key]
   if (!old) return null
   const start = startFor(state.mode, state.startText)
@@ -215,6 +273,7 @@ export type DateRowInfo = {
 }
 
 export function rowInfo(item: DateItem, state: FixDatesState): DateRowInfo {
+  setWorkingDays(state.workingDays)
   const start = startFor(state.mode, state.startText)
   // Each item keeps its week and weekday, except the few that sit off their weekday (see `skew`).
   const keep = state.mode === 'keep'
@@ -255,4 +314,15 @@ export function dateCounts(state: FixDatesState, included: Included = all): { sh
   const infos = DATE_ITEMS.filter((i) => included(i.itemId)).map((item) => rowInfo(item, state))
   const edited = infos.filter((r) => r.final && r.final.toDateString() !== r.base.toDateString()).length
   return { shifted: infos.length - edited, edited }
+}
+
+// The items whose new due date falls after the last day of the course. They are not moved: the educator decides.
+export function pastLastDay(state: FixDatesState, included: Included = all): { count: number; last: Date } {
+  const last = lastDayOf(state)
+  if (state.mode !== 'calendar') return { count: 0, last }
+  const count = DATE_ITEMS.filter((item) => included(item.itemId)).filter((item) => {
+    const final = rowInfo(item, state).final
+    return final !== null && final > last
+  }).length
+  return { count, last }
 }

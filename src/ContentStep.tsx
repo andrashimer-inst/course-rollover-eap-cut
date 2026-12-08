@@ -296,7 +296,7 @@ function FindingsLink({ itemId, onOpen }: { itemId: string; onOpen: () => void }
   if (n === 0) return null
   return (
     <span onClick={(e) => e.stopPropagation()} style={{ flex: '0 0 auto' }}>
-      <Text weight="normal"><Link as="button" variant="inline" size="small" themeOverride={{ fontWeight: 400 }} onClick={onOpen}>{`${n} ${n === 1 ? 'finding' : 'findings'}`}</Link></Text>
+      <Text weight="normal"><Link as="button" variant="inline" size="small" themeOverride={{ fontWeight: 400 }} onClick={onOpen}>{`${n} ${n === 1 ? 'needs' : 'need'} attention`}</Link></Text>
     </span>
   )
 }
@@ -607,6 +607,24 @@ function useThisCopyColors() {
   return { bar, text, pill: { background: text, text: bar } }
 }
 
+// What each origin pill means, shown in a tooltip when the pill is hovered or focused.
+const ORIGIN_TIP: Record<string, string> = {
+  [ORIGIN.manual]: 'You added this to your course yourself. A copy never replaces it.',
+  [ORIGIN.earlier]: 'An earlier copy added this to your course. A new copy of the whole course replaces it.',
+  [ORIGIN.incoming]: 'This comes in with the copy you are setting up now.',
+}
+
+// The pill that says where an item comes from, with its explanation. The wrapper is focusable so the tip also opens from the keyboard.
+function OriginPill({ origin, color, colors }: { origin: string; color: 'neutral' | 'info' | 'purple'; colors?: { background: string; text: string; border?: string } }) {
+  return (
+    <Tooltip renderTip={ORIGIN_TIP[origin]} placement="top">
+      <span tabIndex={0} style={{ display: 'inline-flex' }}>
+        <StatusPill size="xs" color={color} colors={colors}>{origin}</StatusPill>
+      </span>
+    </Tooltip>
+  )
+}
+
 // What happens to assignment groups and weights: one line above a preview that has assignments or quizzes in it.
 function GroupsNote({ scope, hasGraded }: { scope?: Scope; hasGraded: boolean }) {
   if (scope !== 'whole' || !hasGraded) return null
@@ -681,18 +699,15 @@ export function ObjectsPreview({ scope, picked, keepCurrent, description = '', h
           {sec.rows.map((r) => (
             <div
               key={r.id}
-              onClick={onOpenItem && PREVIEW_TYPES.has(type.id) ? () => openRow(type, r) : undefined}
-              style={{ display: 'flex', alignItems: 'center', gap: t.space.md, padding: t.space.md, ...(cards ? { background: rowFill, borderRadius: t.radiusCardSm } : { borderTop: `${t.borderWidth} solid ${t.borderColor}` }), cursor: onOpenItem && PREVIEW_TYPES.has(type.id) ? 'pointer' : undefined }}
+              style={{ display: 'flex', alignItems: 'center', gap: t.space.md, padding: t.space.md, ...(cards ? { background: rowFill, borderRadius: t.radiusCardSm } : { borderTop: `${t.borderWidth} solid ${t.borderColor}` }) }}
             >
               <span style={{ flex: 1, minWidth: 0, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: t.space.sm }}>
                 <Text as="div">{onOpenItem && PREVIEW_TYPES.has(type.id) ? <Link as="button" onClick={() => openRow(type, r)}>{r.label}</Link> : r.label}</Text>
-                <StatusPill
-                  size="xs"
-                  color={cards ? (r.origin === ORIGIN.incoming ? 'info' : 'neutral') : r.origin === ORIGIN.earlier ? 'info' : 'neutral'}
+                <OriginPill
+                  origin={r.origin}
+                  color={cards ? (r.origin === ORIGIN.incoming ? 'info' : r.origin === ORIGIN.earlier ? 'purple' : 'neutral') : r.origin === ORIGIN.earlier ? 'info' : 'neutral'}
                   colors={!cards && r.origin === ORIGIN.incoming ? { ...thisCopy.pill, border: thisCopy.bar } : undefined}
-                >
-                  {r.origin}
-                </StatusPill>
+                />
               </span>
               {showFindings && onOpenItem && <FindingsLink itemId={r.id} onOpen={() => openRow(type, r)} />}
               {noteFor?.(r.id)}
@@ -841,9 +856,11 @@ export function CoursePreview({
                 </span>}
                 {cards ? <Heading level="h4" as="h3">{m.label}</Heading> : <Text weight="bold" color={(m.isNew && highlightNew) || (!m.isNew && m.source !== 'manual') ? 'inherit' : undefined}>{m.label}</Text>}
                 {/* Each module says where it comes from, as a pill next to its name. On the blue bar the pill is white. */}
-                <StatusPill size="xs" color={cards && m.isNew ? 'info' : 'neutral'} colors={cards ? undefined : m.isNew && highlightNew ? thisCopy.pill : !m.isNew && m.source !== 'manual' ? { background: t.onColor, text: t.linkColor } : undefined}>
-                  {m.isNew ? ORIGIN.incoming : m.source === 'manual' ? ORIGIN.manual : ORIGIN.earlier}
-                </StatusPill>
+                <OriginPill
+                  origin={m.isNew ? ORIGIN.incoming : m.source === 'manual' ? ORIGIN.manual : ORIGIN.earlier}
+                  color={cards ? (m.isNew ? 'info' : m.source !== 'manual' ? 'purple' : 'neutral') : 'neutral'}
+                  colors={cards ? undefined : m.isNew && highlightNew ? thisCopy.pill : !m.isNew && m.source !== 'manual' ? { background: t.onColor, text: t.linkColor } : undefined}
+                />
                 <span style={{ flex: 1 }} />
                 {/* Each assignment group's weight is counted once, in the first module that holds one of its items, so the pills add up to 100%. */}
                 {m.isNew && scope && moduleWeight[m.id] > 0 && <StatusPill size="xs" color="neutral">{moduleWeight[m.id]}% of total</StatusPill>}
@@ -853,14 +870,12 @@ export function CoursePreview({
             {!closed[m.id] && m.entries.filter((e) => !hiddenItems?.has(e.itemId)).map((e) => (
               <div
                 key={e.itemId}
-                onClick={onOpenItem && PREVIEW_KINDS.has(KIND_NAME[e.kind]) ? () => onOpenItem({ itemId: e.itemId, title: e.title, kind: KIND_NAME[e.kind], meta: e.meta, where: m.label, origin: m.isNew ? ORIGIN.incoming : m.source === 'manual' ? ORIGIN.manual : ORIGIN.earlier, leftOut: leftOut?.(e.itemId) }) : undefined}
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   gap: t.space.md,
                   padding: t.space.md,
                   ...(cards ? { background: rowFill, borderRadius: t.radiusCardSm } : { borderTop: `${t.borderWidth} solid ${t.borderColor}` }),
-                  cursor: onOpenItem && PREVIEW_KINDS.has(KIND_NAME[e.kind]) ? 'pointer' : undefined,
                 }}
               >
                 <span style={{ ...iconColor, display: 'inline-flex' }}>{KIND_ICON[e.kind]}</span>

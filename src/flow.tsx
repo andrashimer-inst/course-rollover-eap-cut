@@ -1,10 +1,9 @@
 import { Fragment, createContext, useContext, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowLeftRightInstUIIcon, IconButton, Tooltip } from '@instructure/ui/v11_7'
 import { launchCut } from './launch'
 import { setCutMode } from './reviewData'
 
-// Two versions of the copy flow in one prototype. A switch in the page header changes between them.
+// Two versions of the copy flow in one prototype. A switch in the Theme overlay (ThemeSwitcher.tsx) changes between them.
 //   Full flow  the check against the readiness criteria of the account: Criteria window, the readiness check (after step 2,
 //              in step 5 and on the summary) and every kind of finding.
 //   Cut flow   no criteria and no readiness check. The review only has the findings about unused items, broken and missing links
@@ -32,16 +31,3 @@ export function FlowProvider({ children }: { children: ReactNode }) {
 }
 
 export const useFlow = () => useContext(FlowContext)
-
-// The icon button in the page header that switches between the two flows.
-export function FlowSwitch() {
-  const { cut, toggle } = useFlow()
-  const label = cut ? 'Cut flow is on. Switch to the full flow' : 'Full flow is on. Switch to the cut flow'
-  return (
-    <Tooltip renderTip={label} placement="bottom">
-      <IconButton color="secondary" screenReaderLabel={label} onClick={toggle}>
-        <ArrowLeftRightInstUIIcon />
-      </IconButton>
-    </Tooltip>
-  )
-}

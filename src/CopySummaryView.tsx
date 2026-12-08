@@ -11,7 +11,7 @@ import FigmaAlert from './FigmaAlert'
 import StatusPill from './StatusPill'
 import { TodoList } from './TodoTray'
 import { PEOPLE } from './copyHistory'
-import { GLOBAL_CRITERIA_NOTE, exportTodo, failedTodo } from './reviewCopyData'
+import { GLOBAL_CRITERIA_NOTE, exportTodo } from './reviewCopyData'
 import type { CopySummary, HistoryEvent } from './rolloverData'
 import { useAppThemeKey, useSurfaceTokens } from './appTheme'
 
@@ -75,7 +75,7 @@ export function SummaryView({
   // Clicking a column title of the history orders it by that column. A second click turns the order around.
   const [sortBy, setSortBy] = useState<'when' | 'tag' | 'text' | 'who' | null>(null)
   const [ascending, setAscending] = useState(true)
-  // The to-do list sent to the educator by message, in the same window as the help request in the learning object review.
+  // The to-do list sent to the educator by message, in the same window as the help request in the content check.
   const [helpOpen, setHelpOpen] = useState(false)
   // The learning object that was clicked in the to-do list. It opens in the preview window.
   // The link would open the item in a new tab of Canvas. That is not part of the prototype, so a message says so.
@@ -85,10 +85,10 @@ export function SummaryView({
     window.setTimeout(() => setToast(false), 5000)
   }
 
-  // What was not copied. A failure is an error, not a decision, so it has a red pill and is on the to-do list.
-  type NotCopied = { item: string; reason: string; kind: 'failed' | 'left-out' | 'canvas' | 'attention'; canBring: boolean }
+  // What was not copied. A failure is an error, not a decision, so it has a red pill and says how to fix it. It is not on the to-do list.
+  type NotCopied = { item: string; reason: string; kind: 'failed' | 'left-out' | 'canvas' | 'attention'; canBring: boolean; fix?: string }
   const notCopied: NotCopied[] = [
-    ...summary.failed.map((f) => ({ item: f.item, reason: f.reason, kind: 'failed' as const, canBring: false })),
+    ...summary.failed.map((f) => ({ item: f.item, reason: f.reason, kind: 'failed' as const, canBring: false, fix: f.fix })),
     ...summary.notCame.map((n) => ({ item: n.item, reason: n.reason, kind: n.kind, canBring: n.kind === 'left-out' })),
   ].filter((n) => !brought.includes(n.item))
   const NOT_COPIED_PILL: Record<NotCopied['kind'], { label: string; color: 'error' | 'info' | 'neutral' | 'warning' }> = {
@@ -97,12 +97,8 @@ export function SummaryView({
     canvas: { label: 'Not copied by Canvas', color: 'neutral' },
     attention: { label: 'Needs attention', color: 'warning' },
   }
-  // Every failure is on the to-do list, also on copies where the list did not have it yet.
-  // The failures are rebuilt from the list of failed items, so one entry never shows twice, whichever way it was saved.
-  const todoAll = [
-    ...summary.todo.filter((x) => x.tag !== 'Copy failed' && !x.title.startsWith('Copy failed:')),
-    ...summary.failed.map(failedTodo),
-  ]
+  // Failed items are only on the Not copied tab, not on the to-do list. Copies saved earlier may still carry them, so they are dropped here.
+  const todoAll = summary.todo.filter((x) => x.tag !== 'Copy failed' && !x.title.startsWith('Copy failed:'))
 
   const filtered = summary.history
     .filter((h) => typeFilter === 'all' || h.tag === typeFilter)
@@ -207,7 +203,7 @@ export function SummaryView({
                   <Text as="div" color="secondary">
                     {notCopied.length === 0
                       ? 'Everything you chose was copied.'
-                      : 'These items were not copied. Items that failed are on your to-do list so you can fix them.'}
+                      : 'These items were not copied. For the ones that failed, the fix is under the reason.'}
                   </Text>
                 </div>
                 {/* The source course opens in a new tab, which is not part of this prototype. */}
@@ -220,6 +216,7 @@ export function SummaryView({
                     <span style={{ flex: '1 1 18rem', minWidth: 0 }}>
                       <Text as="div" weight="bold">{n.item}</Text>
                       <Text as="div" color="secondary">{n.reason}</Text>
+                      {n.fix && <Text as="div" color="secondary">{n.fix}</Text>}
                     </span>
                     <span style={{ display: 'flex', alignItems: 'center', gap: t.space.md }}>
                       {n.canBring && (
